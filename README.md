@@ -1,0 +1,81 @@
+# SignBridge
+
+Two-way translation between sign language and speech, built in Nigeria for
+Nigerian Sign Language first, on an open pipeline that any sign language can
+plug into.
+
+- **Sign → Speech:** a deaf person signs to a phone camera; SignBridge speaks and shows the words.
+- **Speech → Sign:** a hearing person speaks; SignBridge shows the signs.
+
+## How this project is built
+
+SignBridge is built in **bricks**. Each brick works and is tested on its own,
+and the next one stands on it. The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+| Brick | What it is | Status |
+|---|---|---|
+| 1 | Data contract: sample format, vocabulary, validation, dataset store | ✅ done |
+| 2 | Capture tool: record signs in a phone browser, no install | next |
+| 3 | Contribution platform: upload, review, contributor accounts | |
+| 4 | Training pipeline: sequence models, signer-independent evaluation | |
+| 5 | Sign → Speech app (Favour's design) on trained models | |
+| 6 | Speech → Sign: sign asset library (clips / avatar) | |
+| 7 | Community and governance: Deaf advisory, verification, open releases | |
+
+## The three ideas everything rests on
+
+1. **No dependence on any one dataset.** Public datasets get imported to
+   bootstrap. Contributed recordings are added over time. Both go through the
+   same format and the same checks.
+2. **Landmarks, not video.** Recordings store body-point coordinates only,
+   never faces or rooms. Contributors keep their privacy, and uploads stay
+   small on mobile data.
+3. **Every sign is a sequence.** Still letters and moving words share one
+   format, so motion signs are covered from the start.
+
+How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Where data comes from, and what each licence allows: [docs/DATASETS.md](docs/DATASETS.md).
+
+## Quick start
+
+```bash
+python -m venv venv
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
+pip install -e ".[dev]"
+python -m pytest                  # 15 tests, should all pass
+
+python -m signbridge vocab --language nsl
+python -m signbridge translate --language nsl "Hello, I am Ada. Thank you doctor"
+```
+
+Bring the July bootstrap dataset into the new format (about 30 seconds):
+
+```bash
+python -m signbridge import-asl-alphabet path/to/asl_landmarks.csv --data data/
+python -m signbridge stats --data data/
+```
+
+## Repository layout
+
+```
+signbridge/            core Python package (the data contract)
+  layout.py            which body points are recorded, in what order
+  sample.py            one recording: frames + metadata + consent
+  validation.py        automatic quality checks
+  vocabulary.py        signs per language; text -> signs plan
+  store.py             where samples live, manifest, stats
+  importers/           converters for public datasets
+vocabulary/            nsl.yaml, asl.yaml: the signs SignBridge knows
+tests/
+docs/
+```
+
+## Contributing
+
+Signers, engineers, designers, linguists and interpreters are all welcome.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+To be decided (see the open decisions in docs/ROADMAP.md). Imported datasets
+keep their own licences, recorded on every sample.

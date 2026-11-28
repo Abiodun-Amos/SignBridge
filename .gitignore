@@ -1,0 +1,12 @@
+# data and models never go in git: they are large, and contributor data is personal
+data/
+models/
+*.npz
+*.task
+*.joblib
+__pycache__/
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+.env

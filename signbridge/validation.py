@@ -1,0 +1,90 @@
+"""
+Automatic quality checks for a sample.
+
+Runs on every sample before it enters the dataset: on upload from the
+contribution app, and on bulk imports. Catches broken recordings early
+(no hand visible, too short, coordinates out of range) so human
+reviewers only spend time on samples that might be good.
+
+Problems come in two levels:
+  error   - the sample is unusable and is rejected automatically
+  warning - usable, but a reviewer should look at it
+"""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from .layout import get_layout, LAYOUTS
+from .sample import Sample, REVIEW_STATES, DOMINANT_HANDS, CONSENT_SCOPES
+
+MIN_FRAMES = 1
+MAX_FRAMES = 30 * 10          # 10 seconds at 30 fps; isolated signs are short
+MIN_HAND_PRESENCE = 0.6       # a hand must be visible in 60% of frames
+COORD_RANGE = (-0.5, 1.5)     # MediaPipe x/y are ~0-1; allow some overshoot
+
+
+@dataclass
+class Problem:
+    level: str   # "error" or "warning"
+    code: str
+    message: str
+
+
+def validate(sample: Sample, vocabulary=None):
+    problems = []
+    err = lambda c, m: problems.append(Problem("error", c, m))
+    warn = lambda c, m: problems.append(Problem("warning", c, m))
+    meta, frames = sample.meta, sample.frames
+
+    # metadata
+    if meta.layout_version not in LAYOUTS:
+        err("layout", f"unknown layout '{meta.layout_version}'")
+        return problems
+    if meta.review not in REVIEW_STATES:
+        err("review", f"review must be one of {REVIEW_STATES}")
+    if meta.dominant_hand not in DOMINANT_HANDS:
+        err("dominant_hand", f"dominant_hand must be one of {DOMINANT_HANDS}")
+    if not meta.consent.scopes:
+        err("consent", "no consent scopes: sample cannot be used for anything")
+    bad = [s for s in meta.consent.scopes if s not in CONSENT_SCOPES]
+    if bad:
+        err("consent", f"unknown consent scopes {bad}")
+    if not meta.signer_id:
+        err("signer_id", "signer_id is required (pseudonymous)")
+    if vocabulary is not None and not vocabulary.has(meta.language, meta.gloss):
+        err("gloss", f"'{meta.gloss}' is not in the {meta.language} vocabulary")
+
+    # array shape
+    layout = get_layout(meta.layout_version)
+    if frames.ndim != 3 or frames.shape[1:] != (layout.num_points, 3):
+        err("shape", f"frames must be [T, {layout.num_points}, 3], got {frames.shape}")
+        return problems
+    if not (MIN_FRAMES <= len(frames) <= MAX_FRAMES):
+        err("length", f"{len(frames)} frames; allowed {MIN_FRAMES}-{MAX_FRAMES}")
+    if np.isinf(frames).any():
+        err("values", "infinite coordinates")
+
+    # content
+    hands = np.stack([sample.presence("left_hand"), sample.presence("right_hand")])
+    any_hand = hands.any(axis=0).mean()
+    if any_hand == 0:
+        err("no_hands", "no hand detected in any frame")
+    elif any_hand < MIN_HAND_PRESENCE:
+        warn("hands_missing", f"a hand is visible in only {any_hand:.0%} of frames")
+
+    xy = frames[..., :2]
+    xy = xy[~np.isnan(xy)]
+    if xy.size and (xy.min() < COORD_RANGE[0] or xy.max() > COORD_RANGE[1]):
+        warn("range", "coordinates far outside the camera frame")
+
+    if len(frames) > 1:
+        moving = np.nanmax(np.abs(np.diff(frames[..., :2], axis=0))) if np.isfinite(frames).any() else 0
+        if moving > 0.5:
+            warn("jump", "a point jumps more than half the frame between frames (tracking glitch?)")
+
+    return problems
+
+
+def has_errors(problems):
+    return any(p.level == "error" for p in problems)

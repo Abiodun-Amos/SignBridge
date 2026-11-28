@@ -1,0 +1,108 @@
+import numpy as np
+import pytest
+
+from signbridge.layout import get_layout, mirror_permutation
+from signbridge.sample import Sample, SampleMeta, Consent
+from signbridge.validation import validate, has_errors
+from signbridge.vocabulary import Vocabulary
+from signbridge.store import DatasetStore
+
+VOCAB = Vocabulary.load("vocabulary")
+LAYOUT = get_layout("v1")
+
+
+def make_sample(frames=10, gloss="HELLO", dominant="right", hands=True, **meta):
+    arr = np.full((frames, LAYOUT.num_points, 3), np.nan, dtype=np.float32)
+    if hands:
+        g = LAYOUT.group("right_hand")
+        arr[:, g.slice(), :] = np.random.default_rng(0).uniform(0.3, 0.7, (frames, g.size, 3))
+    m = SampleMeta(language="nsl", gloss=gloss, signer_id="s1", source="test",
+                   consent=Consent("v1", ["train"]), license="CC-BY-4.0",
+                   dominant_hand=dominant, **meta)
+    return Sample(arr, m)
+
+
+# --- layout ------------------------------------------------------------------
+def test_layout_v1_size():
+    assert LAYOUT.num_points == 21 + 21 + 25 + 31
+
+def test_layout_groups_do_not_overlap():
+    taken = []
+    for g in LAYOUT.groups:
+        taken += list(range(g.start, g.stop))
+    assert sorted(taken) == list(range(LAYOUT.num_points))
+
+def test_mirror_is_its_own_inverse():
+    perm = np.array(mirror_permutation(LAYOUT))
+    assert (perm[perm] == np.arange(LAYOUT.num_points)).all()
+
+
+# --- sample ------------------------------------------------------------------
+def test_save_load_roundtrip(tmp_path):
+    s = make_sample()
+    s.save(tmp_path / "x.npz")
+    back = Sample.load(tmp_path / "x.npz")
+    assert back.meta == s.meta
+    np.testing.assert_array_equal(back.frames, s.frames)
+
+def test_canonical_mirrors_left_handed_signer():
+    s = make_sample(dominant="left")
+    c = s.canonical()
+    assert c.meta.dominant_hand == "right"
+    # the right-hand data moved into the left-hand slot, x flipped
+    np.testing.assert_allclose(c.group("left_hand")[..., 0], 1 - s.group("right_hand")[..., 0])
+    assert np.isnan(c.group("right_hand")).all()
+
+def test_canonical_leaves_right_handed_alone():
+    s = make_sample(dominant="right")
+    np.testing.assert_array_equal(s.canonical().frames, s.frames)
+
+
+# --- validation --------------------------------------------------------------
+def test_good_sample_passes():
+    assert not has_errors(validate(make_sample(), VOCAB))
+
+def test_no_hands_rejected():
+    codes = [p.code for p in validate(make_sample(hands=False), VOCAB)]
+    assert "no_hands" in codes
+
+def test_unknown_gloss_rejected():
+    codes = [p.code for p in validate(make_sample(gloss="NOT_A_SIGN"), VOCAB)]
+    assert "gloss" in codes
+
+def test_missing_consent_rejected():
+    s = make_sample()
+    s.meta.consent = Consent("v1", [])
+    assert has_errors(validate(s, VOCAB))
+
+def test_wrong_shape_rejected():
+    s = make_sample()
+    s.frames = s.frames[:, :10, :]
+    assert "shape" in [p.code for p in validate(s, VOCAB)]
+
+
+# --- vocabulary --------------------------------------------------------------
+def test_phrases_win_over_single_words():
+    plan = VOCAB.plan_signs("nsl", "thank you")
+    assert plan == [{"type": "sign", "gloss": "THANK_YOU", "word": "thank you"}]
+
+def test_unknown_words_are_fingerspelled():
+    plan = VOCAB.plan_signs("nsl", "Ada")
+    assert plan[0]["type"] == "fingerspell"
+    assert plan[0]["glosses"] == ["LETTER_A", "LETTER_D", "LETTER_A"]
+
+def test_letters_do_not_hijack_words():
+    # "I" must not be matched as the sign for the letter I via english lookup
+    assert "i" not in VOCAB.english_index("nsl")
+
+
+# --- store -------------------------------------------------------------------
+def test_store_add_and_filter(tmp_path):
+    store = DatasetStore(tmp_path)
+    store.add(make_sample(gloss="HELLO"), VOCAB)
+    store.add(make_sample(gloss="WATER"), VOCAB)
+    store.add(make_sample(hands=False), VOCAB)          # rejected, not stored
+    assert store.stats()["samples"] == 2
+    water = list(store.entries(gloss="WATER"))
+    assert len(water) == 1
+    assert store.load(water[0]).meta.gloss == "WATER"
