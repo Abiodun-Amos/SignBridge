@@ -14,6 +14,7 @@ A web page that runs in a phone browser, with nothing to install.
 - MediaPipe hand, pose and face landmarkers running in the browser
 - Consent screen before the first recording
 - Pick a sign → watch a reference → record → review → keep or redo
+- Records image coordinates, 3D world coordinates, face expression scores and real frame timing, so every recording can later animate the avatar
 - Saves layout-v1 samples; exports them as files (offline-first) and, once brick 3 exists, uploads them
 - Fixes the camera-mismatch problem for good: training data comes from the same kind of phone cameras the app will run on
 
@@ -40,10 +41,12 @@ Favour's screens on real models.
 - **Offline mode**: recognition and speech run on the phone without internet, for hospitals and banks with poor signal
 - **Conversation mode** (needs brick 6 too): both directions on one screen, split face to face, so a real back-and-forth needs no mode switching. The hearing person's half shows signs; the deaf person's half shows text and camera feedback
 
-## Brick 6 — Speech → Sign
-Sign asset library keyed by gloss (Daniel's avatar clips or recorded
-video), contributable like samples. Hooks onto `plan_signs()`, which
-already exists, including fingerspelling for names and unknown words.
+## Brick 6 — Speech → Sign: live realistic avatar
+A realistic 3D avatar rendered live in the browser (not pre-recorded clips),
+so it moves smoothly from sign to sign and can fingerspell any name. Hooks
+onto `plan_signs()`, which already exists.
+- **Recordings animate the avatar**: contributed recordings are retargeted onto the avatar's skeleton, smoothed, and approved by a reviewer before use. Hand-animated polish only for the most important signs
+- Avatar requirements: every finger joint rigged separately (handshapes like M/N/E/S must be distinguishable), the 52 face expression controls (matching what recordings capture), and a licence that allows use on the web
 - **Learn mode**: hearing people learn basic NSL from the same sign library (watch, then practise with the camera checking them). Also a possible revenue line
 
 ## Brick 7 — Community and governance
@@ -55,9 +58,10 @@ Continuous signing (sentences, not single signs), NSL grammar-aware
 translation, regional varieties and Hausa Sign Language, institution mode.
 
 ## Features accepted (28 Nov 2026)
-Conversation mode, confirm before speaking, Nigerian voice, "Teach SignBridge this sign", offline mode, learn mode. Each is listed under the brick that builds it.
+Conversation mode, confirm before speaking, Nigerian voice, "Teach SignBridge this sign", offline mode, learn mode, recordings animate the avatar. Each is listed under the brick that builds it.
 
 ## Decisions made (28 Nov 2026)
 1. **Code: open core.** This core is Apache-2.0; the hosted product is closed.
 2. **Contributed data: open**, CC BY 4.0 (only samples with `publish` consent).
-3. **First language: Nigerian Sign Language**, the standard variety taught in Nigerian deaf schools and most widely used in the country. ASL data is imported only to bootstrap models, since NSL is historically derived from it.
+3. **Avatar: live and realistic**, decided by Amos (currently building SignBridge alone)
+4. **First language: Nigerian Sign Language**, the standard variety taught in Nigerian deaf schools and most widely used in the country. ASL data is imported only to bootstrap models, since NSL is historically derived from it.

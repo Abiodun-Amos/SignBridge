@@ -37,6 +37,17 @@ One person performing one sign once.
 | `review` | `pending` → `accepted` / `rejected` |
 | `layout_version` | which keypoint layout it was recorded with |
 
+Optional channels, recorded by the capture tool, for animating the avatar:
+
+| Channel | Shape | Meaning |
+|---|---|---|
+| `world` | `[T, 98, 3]` | the same points in metres in real 3D space (image coordinates are too flat to pose a 3D body) |
+| `blendshapes` | `[T, 52]` | MediaPipe's 52 face expression scores (brows, eyes, mouth, jaw), 0–1; the same controls realistic avatar faces use |
+| `timestamps` | `[T]` | real milliseconds per frame; phone cameras do not deliver a perfectly steady frame rate |
+
+A sample with `world` and `timestamps` is **animatable**. Imported datasets
+lack these channels and are used for recognition only.
+
 ### Keypoint layout v1 (98 points)
 | Group | Points | Why |
 |---|---|---|
@@ -66,6 +77,11 @@ added later for contributors who choose it.
 **Sequences for everything.** A still letter is just a short sequence of
 near-identical frames. One format, one pipeline, and motion signs work from
 day one.
+
+**One recording, two uses.** A contributed recording teaches the
+recogniser (Sign → Speech) and also becomes an avatar animation
+(Speech → Sign) once smoothed and approved by a reviewer. Hand animation is
+kept for the signs that matter most.
 
 **Vocabulary as data.** Signs live in YAML, not code. A linguist can add a
 sign or mark one verified without touching Python.

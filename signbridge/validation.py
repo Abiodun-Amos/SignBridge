@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .layout import get_layout, LAYOUTS
+from .layout import get_layout, LAYOUTS, BLENDSHAPES_V1
 from .sample import Sample, REVIEW_STATES, DOMINANT_HANDS, CONSENT_SCOPES
 
 MIN_FRAMES = 1
@@ -75,6 +75,25 @@ def validate(sample: Sample, vocabulary=None):
         err("length", f"{len(frames)} frames; allowed {MIN_FRAMES}-{MAX_FRAMES}")
     if np.isinf(frames).any():
         err("values", "infinite coordinates")
+
+    # optional animation channels: if present, they must line up with frames
+    T, K = frames.shape[0], layout.num_points
+    if sample.world is not None and sample.world.shape != (T, K, 3):
+        err("world", f"world must be [{T}, {K}, 3], got {sample.world.shape}")
+    if sample.blendshapes is not None:
+        if sample.blendshapes.shape != (T, len(BLENDSHAPES_V1)):
+            err("blendshapes", f"blendshapes must be [{T}, {len(BLENDSHAPES_V1)}], got {sample.blendshapes.shape}")
+        else:
+            b = sample.blendshapes[~np.isnan(sample.blendshapes)]
+            if b.size and (b.min() < -0.01 or b.max() > 1.01):
+                err("blendshapes", "blendshape scores must be between 0 and 1")
+    if sample.timestamps is not None:
+        if sample.timestamps.shape != (T,):
+            err("timestamps", f"timestamps must have {T} values, got {sample.timestamps.shape}")
+        elif T > 1 and (np.diff(sample.timestamps) <= 0).any():
+            err("timestamps", "timestamps must strictly increase")
+    if meta.source == "contribution" and not sample.animatable:
+        warn("not_animatable", "no world coordinates or timestamps: usable for recognition, not for avatar animation")
 
     # content
     hands = np.stack([sample.presence("left_hand"), sample.presence("right_hand")])

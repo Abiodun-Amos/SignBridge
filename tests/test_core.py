@@ -128,3 +128,75 @@ def test_greetings_map_to_their_own_sign():
     plan = VOCAB.plan_signs("nsl", "Good morning, I am happy")
     assert plan[0] == {"type": "sign", "gloss": "GOOD_MORNING", "word": "good morning"}
     assert {"type": "sign", "gloss": "HAPPY", "word": "happy"} in plan
+
+
+# --- animation channels (world, blendshapes, timestamps) ----------------------
+from signbridge.layout import BLENDSHAPES_V1, blendshape_mirror_permutation
+
+
+def make_animatable(frames=30, dominant="right"):
+    s = make_sample(frames=frames, dominant=dominant)
+    rng = np.random.default_rng(1)
+    s.world = rng.normal(0, 0.05, s.frames.shape).astype(np.float32)
+    s.blendshapes = rng.uniform(0, 1, (frames, 52)).astype(np.float32)
+    s.timestamps = np.cumsum(rng.uniform(30, 40, frames))
+    return s
+
+def test_blendshape_list_is_mediapipes_52():
+    assert len(BLENDSHAPES_V1) == 52 and BLENDSHAPES_V1[0] == "_neutral"
+
+def test_blendshape_mirror_swaps_left_and_right():
+    perm = blendshape_mirror_permutation()
+    i, j = BLENDSHAPES_V1.index("mouthSmileLeft"), BLENDSHAPES_V1.index("mouthSmileRight")
+    assert perm[i] == j and perm[j] == i
+    k = BLENDSHAPES_V1.index("jawOpen")
+    assert perm[k] == k                      # centre controls stay put
+
+def test_animation_channels_roundtrip(tmp_path):
+    s = make_animatable()
+    s.save(tmp_path / "a.npz")
+    back = Sample.load(tmp_path / "a.npz")
+    assert back.animatable and back.channels == ["world", "blendshapes", "timestamps"]
+    np.testing.assert_array_equal(back.world, s.world)
+    np.testing.assert_array_equal(back.blendshapes, s.blendshapes)
+    np.testing.assert_array_equal(back.timestamps, s.timestamps)
+
+def test_old_samples_still_load(tmp_path):
+    s = make_sample()
+    s.save(tmp_path / "old.npz")
+    back = Sample.load(tmp_path / "old.npz")
+    assert back.channels == [] and not back.animatable
+
+def test_mirroring_covers_world_and_face():
+    s = make_animatable(dominant="left")
+    c = s.canonical()
+    g_l, g_r = LAYOUT.group("left_hand"), LAYOUT.group("right_hand")
+    np.testing.assert_allclose(c.world[:, g_l.slice(), 0], -s.world[:, g_r.slice(), 0])
+    i, j = BLENDSHAPES_V1.index("eyeBlinkLeft"), BLENDSHAPES_V1.index("eyeBlinkRight")
+    np.testing.assert_array_equal(c.blendshapes[:, i], s.blendshapes[:, j])
+
+def test_good_animatable_sample_passes():
+    assert not has_errors(validate(make_animatable(), VOCAB))
+
+def test_mismatched_channel_lengths_rejected():
+    s = make_animatable()
+    s.timestamps = s.timestamps[:-1]
+    assert "timestamps" in [p.code for p in validate(s, VOCAB)]
+
+def test_timestamps_must_increase():
+    s = make_animatable()
+    s.timestamps[5] = s.timestamps[4]
+    assert "timestamps" in [p.code for p in validate(s, VOCAB)]
+
+def test_contribution_without_3d_is_flagged():
+    s = make_sample(frames=30)
+    s.meta.source = "contribution"
+    problems = validate(s, VOCAB)
+    assert not has_errors(problems)
+    assert "not_animatable" in [p.code for p in problems]
+
+def test_store_counts_animatable(tmp_path):
+    store = DatasetStore(tmp_path)
+    store.add(make_animatable(), VOCAB)
+    store.add(make_sample(), VOCAB)
+    assert store.stats()["animatable"] == 1

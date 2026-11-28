@@ -41,6 +41,7 @@ class DatasetStore:
         with open(self.manifest_path, "a", encoding="utf-8") as f:
             entry = sample.meta.to_dict()
             entry["num_frames"] = sample.num_frames
+            entry["channels"] = sample.channels
             entry["warnings"] = [p.code for p in problems]
             f.write(json.dumps(entry) + "\n")
         return problems
@@ -58,7 +59,7 @@ class DatasetStore:
 
     def load(self, entry):
         return Sample.load(self.path_for(SampleMeta.from_dict(
-            {k: v for k, v in entry.items() if k not in ("num_frames", "warnings")})))
+            {k: v for k, v in entry.items() if k not in ("num_frames", "warnings", "channels")})))
 
     def stats(self):
         per_lang, per_gloss, signers, review = Counter(), Counter(), {}, Counter()
@@ -73,5 +74,7 @@ class DatasetStore:
             "signers_per_language": {k: len(v) for k, v in signers.items()},
             "glosses_per_language": dict(Counter(lang for lang, _ in per_gloss)),
             "review": dict(review),
+            "animatable": sum(1 for e in self.entries()
+                              if {"world", "timestamps"} <= set(e.get("channels", []))),
             "per_gloss": {f"{l}/{g}": n for (l, g), n in sorted(per_gloss.items())},
         }

@@ -136,3 +136,47 @@ def mirror_permutation(layout):
             if a in pos and b in pos:
                 perm[pos[a]], perm[pos[b]] = pos[b], pos[a]
     return perm
+
+
+# --- Extra channels for avatar animation ------------------------------------
+# Image coordinates (the main `frames` array) are enough to RECOGNISE signs.
+# To ANIMATE a realistic 3D avatar from a recording, three more things help:
+#
+#   world        [T, num_points, 3]  same points, in metres in real 3D space.
+#                Hands: origin at the hand's centre. Pose: origin between the
+#                hips. Face points have no world version (left NaN).
+#   blendshapes  [T, 52]  face expression scores, 0 to 1, in MediaPipe's
+#                order below. These are the same 52 controls realistic avatar
+#                faces use, so they can drive the avatar's face directly.
+#   timestamps   [T]  milliseconds since recording start. Phone cameras do not
+#                deliver frames at a perfectly steady rate; animation needs
+#                the real timing.
+#
+# All three are optional: imported datasets and older samples simply lack them.
+
+BLENDSHAPES_V1 = [
+    '_neutral', 'browDownLeft', 'browDownRight', 'browInnerUp',
+    'browOuterUpLeft', 'browOuterUpRight', 'cheekPuff', 'cheekSquintLeft',
+    'cheekSquintRight', 'eyeBlinkLeft', 'eyeBlinkRight', 'eyeLookDownLeft',
+    'eyeLookDownRight', 'eyeLookInLeft', 'eyeLookInRight', 'eyeLookOutLeft',
+    'eyeLookOutRight', 'eyeLookUpLeft', 'eyeLookUpRight', 'eyeSquintLeft',
+    'eyeSquintRight', 'eyeWideLeft', 'eyeWideRight', 'jawForward',
+    'jawLeft', 'jawOpen', 'jawRight', 'mouthClose',
+    'mouthDimpleLeft', 'mouthDimpleRight', 'mouthFrownLeft', 'mouthFrownRight',
+    'mouthFunnel', 'mouthLeft', 'mouthLowerDownLeft', 'mouthLowerDownRight',
+    'mouthPressLeft', 'mouthPressRight', 'mouthPucker', 'mouthRight',
+    'mouthRollLower', 'mouthRollUpper', 'mouthShrugLower', 'mouthShrugUpper',
+    'mouthSmileLeft', 'mouthSmileRight', 'mouthStretchLeft', 'mouthStretchRight',
+    'mouthUpperUpLeft', 'mouthUpperUpRight', 'noseSneerLeft', 'noseSneerRight',
+]
+
+
+def blendshape_mirror_permutation(names=BLENDSHAPES_V1):
+    """Swap every ...Left score with its ...Right partner."""
+    pos = {n: i for i, n in enumerate(names)}
+    perm = list(range(len(names)))
+    for i, n in enumerate(names):
+        for a, b in (("Left", "Right"), ("Right", "Left")):
+            if n.endswith(a) and n[: -len(a)] + b in pos:
+                perm[i] = pos[n[: -len(a)] + b]
+    return perm

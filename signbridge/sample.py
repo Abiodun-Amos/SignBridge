@@ -12,8 +12,12 @@ face and room are never uploaded or kept. That is a privacy promise and
 also keeps uploads tiny (about 1 KB per frame) on Nigerian mobile data.
 
 File format: one compressed .npz per sample holding
-    frames : float32 array [T, num_points, 3]   (x, y, z; NaN = not detected)
-    meta   : JSON string with everything else
+    frames      : float32 [T, num_points, 3]  image coordinates (x, y, z); NaN = not detected
+    meta        : JSON string with everything else
+  and, when the recording has them (see layout.py, "Extra channels"):
+    world       : float32 [T, num_points, 3]  same points in metres, for avatar animation
+    blendshapes : float32 [T, 52]             face expression scores, 0-1
+    timestamps  : float64 [T]                 ms since recording start
 """
 
 import json
@@ -23,7 +27,7 @@ from datetime import datetime, timezone
 
 import numpy as np
 
-from .layout import get_layout, mirror_permutation, CURRENT
+from .layout import get_layout, mirror_permutation, blendshape_mirror_permutation, CURRENT
 
 REVIEW_STATES = ("pending", "accepted", "rejected")
 DOMINANT_HANDS = ("right", "left", "unknown")
@@ -72,10 +76,26 @@ class SampleMeta:
         return cls(**d)
 
 
+OPTIONAL_CHANNELS = ("world", "blendshapes", "timestamps")
+
+
 class Sample:
-    def __init__(self, frames, meta: SampleMeta):
+    def __init__(self, frames, meta: SampleMeta, world=None, blendshapes=None, timestamps=None):
         self.frames = np.asarray(frames, dtype=np.float32)
         self.meta = meta
+        self.world = None if world is None else np.asarray(world, dtype=np.float32)
+        self.blendshapes = None if blendshapes is None else np.asarray(blendshapes, dtype=np.float32)
+        self.timestamps = None if timestamps is None else np.asarray(timestamps, dtype=np.float64)
+
+    @property
+    def channels(self):
+        """Which optional channels this sample has, e.g. ['world', 'timestamps']."""
+        return [c for c in OPTIONAL_CHANNELS if getattr(self, c) is not None]
+
+    @property
+    def animatable(self):
+        """True if the recording carries what avatar animation needs."""
+        return self.world is not None and self.timestamps is not None
 
     @property
     def num_frames(self):
@@ -83,27 +103,44 @@ class Sample:
 
     # --- persistence -------------------------------------------------------
     def save(self, path):
+        extra = {c: getattr(self, c) for c in self.channels}
         np.savez_compressed(path, frames=self.frames,
-                            meta=np.array(json.dumps(self.meta.to_dict())))
+                            meta=np.array(json.dumps(self.meta.to_dict())), **extra)
 
     @classmethod
     def load(cls, path):
         with np.load(path, allow_pickle=False) as z:
             meta = SampleMeta.from_dict(json.loads(str(z["meta"])))
-            return cls(z["frames"], meta)
+            extra = {c: z[c] for c in OPTIONAL_CHANNELS if c in z.files}
+            return cls(z["frames"], meta, **extra)
+
+    def _copy(self, frames=None, meta=None, **changes):
+        kw = {c: (None if getattr(self, c) is None else getattr(self, c).copy())
+              for c in OPTIONAL_CHANNELS}
+        kw.update(changes)
+        return Sample(self.frames.copy() if frames is None else frames,
+                      meta or self.meta, **kw)
 
     # --- transforms --------------------------------------------------------
     def canonical(self):
         """Copy mirrored so the dominant hand is always 'right'. Left-handed
         signers' samples then line up with everyone else's for training."""
         if self.meta.dominant_hand != "left":
-            return Sample(self.frames.copy(), self.meta)
+            return self._copy()
         layout = get_layout(self.meta.layout_version)
-        frames = self.frames[:, mirror_permutation(layout), :].copy()
-        frames[..., 0] = 1.0 - frames[..., 0]
+        perm = mirror_permutation(layout)
+        frames = self.frames[:, perm, :].copy()
+        frames[..., 0] = 1.0 - frames[..., 0]          # image x runs 0..1
+        changes = {}
+        if self.world is not None:
+            world = self.world[:, perm, :].copy()
+            world[..., 0] = -world[..., 0]             # world x is centred on 0
+            changes["world"] = world
+        if self.blendshapes is not None:
+            changes["blendshapes"] = self.blendshapes[:, blendshape_mirror_permutation()].copy()
         meta = SampleMeta.from_dict(self.meta.to_dict())
         meta.dominant_hand = "right"
-        return Sample(frames, meta)
+        return self._copy(frames=frames, meta=meta, **changes)
 
     def group(self, name):
         """Frames for one body part, e.g. sample.group('right_hand')."""
