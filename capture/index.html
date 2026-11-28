@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6EF">
+  <title>SignBridge · Teach a sign</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>SignBridge</div>
+    <span class="topbar-tag">Teach a sign</span>
+  </header>
+
+  <main>
+    <!-- 1. Welcome + consent ------------------------------------------------>
+    <section id="screen-welcome" class="screen" aria-labelledby="welcome-title">
+      <div class="blob blob-coral" aria-hidden="true"></div>
+      <div class="blob blob-teal" aria-hidden="true"></div>
+      <h1 id="welcome-title" class="display">Help SignBridge learn Nigerian Sign Language</h1>
+      <p class="lead">Record yourself signing everyday words. Each recording teaches SignBridge to understand signs and to sign back.</p>
+
+      <div class="card card-cream">
+        <h2 class="h2">No video is kept</h2>
+        <p>The app tracks points on your hands, arms, shoulders and face, plus how your face moves. It keeps only those points. Your face and your room never leave the camera.</p>
+        <p>You get a random contributor ID. No name, phone number or email is asked for. Recordings stay on this phone until you choose to send them.</p>
+      </div>
+
+      <form id="consent-form" class="card" novalidate>
+        <h2 class="h2">What you allow</h2>
+        <label class="check"><input type="checkbox" name="train" required>
+          <span><strong>Train SignBridge</strong> (needed to take part). Your recordings teach SignBridge to recognise signs and to animate its signing avatar.</span></label>
+        <label class="check"><input type="checkbox" name="evaluate" checked>
+          <span><strong>Test SignBridge.</strong> Your recordings check how well SignBridge works.</span></label>
+        <label class="check"><input type="checkbox" name="publish">
+          <span><strong>Publish openly.</strong> Your recordings may go into a free public dataset under CC BY 4.0, credited to "SignBridge contributors", for anyone to use, including other companies.</span></label>
+        <label class="check"><input type="checkbox" name="adult" required>
+          <span><strong>I am 18 or older.</strong></span></label>
+
+        <fieldset class="hand-choice">
+          <legend class="h2">Which hand do you mostly sign with?</legend>
+          <label class="pill-radio"><input type="radio" name="hand" value="right" checked><span>Right hand</span></label>
+          <label class="pill-radio"><input type="radio" name="hand" value="left"><span>Left hand</span></label>
+        </fieldset>
+
+        <p class="small">You can delete recordings in the app before sending them. After sending, contact the SignBridge team with your contributor ID to have them deleted. <a href="https://github.com/Abiodun-Amos/signbridge/blob/main/docs/consent/v1.md" target="_blank" rel="noopener">Full consent text (v1)</a></p>
+        <p id="consent-error" class="error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-wide" type="submit">I agree, let's start</button>
+      </form>
+    </section>
+
+    <!-- 2. Pick a sign ------------------------------------------------------->
+    <section id="screen-signs" class="screen" aria-labelledby="signs-title">
+      <div class="screen-head">
+        <h1 id="signs-title" class="h1">Pick a sign to record</h1>
+        <p class="muted" id="signs-progress"></p>
+      </div>
+      <label class="search"><span class="visually-hidden">Search signs</span>
+        <input id="sign-search" type="search" placeholder="Search, e.g. water, good morning" autocomplete="off">
+      </label>
+      <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
+      <ul id="sign-list" class="sign-list"></ul>
+    </section>
+
+    <!-- 3. Record ------------------------------------------------------------>
+    <section id="screen-record" class="screen screen-coral" aria-labelledby="record-title">
+      <button class="btn-back" data-go="signs" aria-label="Back to the sign list">←</button>
+      <div class="record-head">
+        <p class="label">Sign this</p>
+        <h1 id="record-title" class="display record-gloss"></h1>
+        <p id="record-english" class="record-english"></p>
+      </div>
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="countdown" class="countdown" aria-live="assertive"></div>
+        <div id="stage-status" class="stage-status" aria-live="polite"></div>
+        <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      </div>
+      <ul class="presence" aria-label="What the camera can see">
+        <li id="see-hands">Hands</li><li id="see-body">Shoulders</li><li id="see-face">Face</li>
+      </ul>
+      <p class="hint" id="record-hint"></p>
+      <div class="actions">
+        <button id="btn-record" class="btn btn-ink btn-wide" disabled>Start recording</button>
+        <button id="btn-stop" class="btn btn-ghost btn-wide" hidden>Stop</button>
+        <button id="btn-skip" class="btn btn-link" data-go="signs">I don't know this sign, skip it</button>
+      </div>
+    </section>
+
+    <!-- 4. Review ------------------------------------------------------------>
+    <section id="screen-review" class="screen screen-coral" aria-labelledby="review-title">
+      <div class="record-head">
+        <p class="label">Check your recording</p>
+        <h1 id="review-title" class="h1"></h1>
+      </div>
+      <div class="stage stage-replay"><canvas id="replay"></canvas></div>
+      <ul id="review-problems" class="problems" aria-live="polite"></ul>
+      <div class="actions">
+        <button id="btn-keep" class="btn btn-ink btn-wide">Keep it</button>
+        <button id="btn-redo" class="btn btn-ghost btn-wide">Record again</button>
+      </div>
+    </section>
+
+    <!-- 5. My recordings ----------------------------------------------------->
+    <section id="screen-mine" class="screen" aria-labelledby="mine-title">
+      <div class="screen-head">
+        <h1 id="mine-title" class="h1">My recordings</h1>
+        <p class="muted">Your contributor ID: <code id="signer-id"></code></p>
+      </div>
+      <div class="card card-teal stat">
+        <span id="mine-count" class="stat-number">0</span>
+        <span id="mine-summary">recordings on this phone</span>
+      </div>
+      <button id="btn-export" class="btn btn-primary btn-wide">Download recordings</button>
+      <p class="small">Send the downloaded file to the SignBridge team. It contains only tracked points, no video.</p>
+      <ul id="mine-list" class="mine-list"></ul>
+      <details class="danger">
+        <summary>Delete or start over</summary>
+        <button id="btn-delete-all" class="btn btn-ghost btn-wide">Delete all recordings on this phone</button>
+        <button id="btn-reset" class="btn btn-link">Withdraw consent and reset the app</button>
+      </details>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Main">
+    <button data-go="signs" class="nav-item">Signs</button>
+    <button data-go="mine" class="nav-item">My recordings</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

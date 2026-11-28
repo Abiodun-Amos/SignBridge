@@ -6,6 +6,8 @@ Command line tool.
     python -m signbridge vocab      --language nsl
     python -m signbridge translate  --language nsl "thank you doctor"
     python -m signbridge import-asl-alphabet path/to/asl_landmarks.csv --data data/
+    python -m signbridge import-capture signbridge-recordings-2026-11-29.json.gz --data data/
+    python -m signbridge export-web      # regenerate capture/js/layout.js and capture/vocab.json
 """
 
 import argparse
@@ -34,6 +36,8 @@ def main(argv=None):
     t = sub.add_parser("translate"); t.add_argument("--language", default="nsl"); t.add_argument("text")
     i = sub.add_parser("import-asl-alphabet"); i.add_argument("csv"); i.add_argument("--data", default="data")
     i.add_argument("--limit", type=int)
+    c = sub.add_parser("import-capture"); c.add_argument("files", nargs="+"); c.add_argument("--data", default="data")
+    sub.add_parser("export-web")
 
     a = p.parse_args(argv)
     vocab = Vocabulary.load(a.vocab)
@@ -76,6 +80,27 @@ def main(argv=None):
             if (added + rejected) % 5000 == 0:
                 print(f"  {added + rejected:,} processed...", file=sys.stderr)
         print(f"imported {added:,} samples, rejected {rejected:,}")
+
+    elif a.cmd == "import-capture":
+        from .importers.capture_json import iter_samples
+        store = DatasetStore(a.data)
+        added = rejected = warned = 0
+        for path in a.files:
+            for sample in iter_samples(path):
+                problems = store.add(sample, vocab)
+                if any(p.level == "error" for p in problems):
+                    rejected += 1
+                    print(f"  rejected {sample.meta.gloss} ({sample.meta.id[:8]}): "
+                          + "; ".join(p.message for p in problems if p.level == "error"))
+                else:
+                    added += 1
+                    warned += bool(problems)
+        print(f"imported {added} recordings ({warned} with warnings), rejected {rejected}")
+
+    elif a.cmd == "export-web":
+        from .web_export import write_all
+        for path in write_all(ROOT, vocab):
+            print("wrote", path.relative_to(ROOT))
 
 
 if __name__ == "__main__":

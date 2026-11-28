@@ -15,8 +15,8 @@ and the next one stands on it. The full plan is in [docs/ROADMAP.md](docs/ROADMA
 | Brick | What it is | Status |
 |---|---|---|
 | 1 | Data contract: sample format, vocabulary, validation, dataset store | ✅ done |
-| 2 | Capture tool: record signs in a phone browser, no install | next |
-| 3 | Contribution platform: upload, review, contributor accounts | |
+| 2 | Capture tool: record signs in a phone browser, no install | ✅ done, see [capture/](capture/README.md) |
+| 3 | Contribution platform: upload, review, contributor accounts | next |
 | 4 | Training pipeline: sequence models, signer-independent evaluation | |
 | 5 | Sign → Speech app (Favour's design) on trained models | |
 | 6 | Speech → Sign: sign asset library (clips / avatar) | |
@@ -45,6 +45,7 @@ python -m venv venv
 venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -e ".[dev]"
 python -m pytest                  # all tests should pass
+node --test capture/tests/frames.test.mjs   # capture tool logic
 
 python -m signbridge vocab --language nsl
 python -m signbridge translate --language nsl "Hello, I am Ada. Thank you doctor"
@@ -66,7 +67,8 @@ signbridge/            core Python package (the data contract)
   validation.py        automatic quality checks
   vocabulary.py        signs per language; text -> signs plan
   store.py             where samples live, manifest, stats
-  importers/           converters for public datasets
+  importers/           converters for public datasets and capture-tool exports
+capture/               brick 2: the phone recording tool (static web page)
 vocabulary/            nsl.yaml, asl.yaml: the signs SignBridge knows
 tests/
 docs/

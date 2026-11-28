@@ -10,3 +10,6 @@ __pycache__/
 venv/
 .venv/
 .env
+
+# a self-hosted copy of the tracking model is allowed (see capture/README.md)
+!capture/models/*.task

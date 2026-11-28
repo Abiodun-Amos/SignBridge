@@ -9,13 +9,15 @@ consent scopes, automatic validation, vocabulary registry (NSL and ASL
 seed lists; NSL 236 signs, motion signs marked and length-checked), text → signs plan with fingerspelling fallback, file dataset
 store, importer for the July dataset, licences, 24 tests.
 
-## Brick 2 — Capture tool
+## Brick 2 — Capture tool ✅
 A web page that runs in a phone browser, with nothing to install.
 - MediaPipe hand, pose and face landmarkers running in the browser
 - Consent screen before the first recording
 - Pick a sign → watch a reference → record → review → keep or redo
 - Records image coordinates, 3D world coordinates, face expression scores and real frame timing, so every recording can later animate the avatar
-- Saves layout-v1 samples; exports them as files (offline-first) and, once brick 3 exists, uploads them
+- Saves layout-v1 samples on the phone; exports one gzip file; `import-capture` brings it into the dataset. Upload comes with brick 3
+- Built: consent v1 (docs/consent/v1.md), 236-sign list with search and categories, live tracking feedback, automatic trimming, quality checks, replay before keeping, delete and withdraw. Tested end to end in a phone-sized browser with a stand-in tracker; still needs a test with the real tracker on real phones
+- Not yet: reference videos showing each sign (needs the avatar or recorded examples)
 - Fixes the camera-mismatch problem for good: training data comes from the same kind of phone cameras the app will run on
 
 ## Brick 3 — Contribution platform

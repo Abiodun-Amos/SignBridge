@@ -2,8 +2,8 @@
 
 ## Ways to help
 
-**Signers (Deaf and hearing).** Record signs with the capture tool (brick 2,
-coming). Recordings store body-point coordinates only, never your face or
+**Signers (Deaf and hearing).** Record signs with the capture tool
+(capture/README.md). Recordings store body-point coordinates only, never your face or
 video.
 
 **Deaf signers, interpreters, linguists.** Check that NSL vocabulary entries
@@ -31,7 +31,8 @@ Add an entry to `vocabulary/<language>.yaml`:
   notes: ""
 ```
 
-Then run `python -m pytest` and open a pull request.
+Then run `python -m signbridge export-web` (updates the capture tool's sign
+list), `python -m pytest`, and open a pull request.
 
 ## Code rules
 
