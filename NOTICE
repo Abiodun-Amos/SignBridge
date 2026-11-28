@@ -1,0 +1,6 @@
+SignBridge core
+Copyright 2026 Amos Abiodun and SignBridge contributors
+
+This repository (the SignBridge core) is licensed under the Apache License 2.0; see LICENSE.
+Contributed sign data is licensed separately under CC BY 4.0; see DATA_LICENSE.md.
+Imported third-party datasets keep their own licences, recorded on every sample.

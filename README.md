@@ -30,8 +30,10 @@ and the next one stands on it. The full plan is in [docs/ROADMAP.md](docs/ROADMA
 2. **Landmarks, not video.** Recordings store body-point coordinates only,
    never faces or rooms. Contributors keep their privacy, and uploads stay
    small on mobile data.
-3. **Every sign is a sequence.** Still letters and moving words share one
-   format, so motion signs are covered from the start.
+3. **Every sign is a sequence.** Still letters and moving signs share one
+   format. Motion signs (J, Z, HAPPY, GOOD MORNING, GOOD AFTERNOON, GOOD
+   EVENING and most real words) are marked `dynamic` in the vocabulary, and
+   a contributed recording too short to contain the movement is rejected.
 
 How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 Where data comes from, and what each licence allows: [docs/DATASETS.md](docs/DATASETS.md).
@@ -42,7 +44,7 @@ Where data comes from, and what each licence allows: [docs/DATASETS.md](docs/DAT
 python -m venv venv
 venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -e ".[dev]"
-python -m pytest                  # 15 tests, should all pass
+python -m pytest                  # all tests should pass
 
 python -m signbridge vocab --language nsl
 python -m signbridge translate --language nsl "Hello, I am Ada. Thank you doctor"
@@ -77,5 +79,9 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
-To be decided (see the open decisions in docs/ROADMAP.md). Imported datasets
-keep their own licences, recorded on every sample.
+SignBridge is **open core**.
+- This repository (the core pipeline) is open source under the Apache License 2.0: see [LICENSE](LICENSE).
+- Contributed sign data is open under CC BY 4.0: see [DATA_LICENSE.md](DATA_LICENSE.md).
+- The hosted SignBridge product and institution services are built on top of this core and are not part of this repository.
+
+Imported datasets keep their own licences, recorded on every sample.

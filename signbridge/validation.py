@@ -20,6 +20,7 @@ from .sample import Sample, REVIEW_STATES, DOMINANT_HANDS, CONSENT_SCOPES
 
 MIN_FRAMES = 1
 MAX_FRAMES = 30 * 10          # 10 seconds at 30 fps; isolated signs are short
+MIN_FRAMES_DYNAMIC = 8      # ~0.25 s at 30 fps: below this, motion cannot be seen
 MIN_HAND_PRESENCE = 0.6       # a hand must be visible in 60% of frames
 COORD_RANGE = (-0.5, 1.5)     # MediaPipe x/y are ~0-1; allow some overshoot
 
@@ -54,6 +55,16 @@ def validate(sample: Sample, vocabulary=None):
         err("signer_id", "signer_id is required (pseudonymous)")
     if vocabulary is not None and not vocabulary.has(meta.language, meta.gloss):
         err("gloss", f"'{meta.gloss}' is not in the {meta.language} vocabulary")
+    elif vocabulary is not None:
+        # Motion signs (J, Z, HAPPY, GOOD_MORNING, ...) are defined by their
+        # movement. A recording too short to contain the movement teaches the
+        # model the wrong thing, so new contributions are rejected; old
+        # imported single-frame data is kept but flagged.
+        entry = vocabulary.languages[meta.language].entries[meta.gloss]
+        if entry.motion == "dynamic" and len(frames) < MIN_FRAMES_DYNAMIC:
+            msg = (f"{meta.gloss} is a motion sign; {len(frames)} frame(s) cannot "
+                   f"capture its movement (need {MIN_FRAMES_DYNAMIC}+)")
+            (err if meta.source == "contribution" else warn)("motion_too_short", msg)
 
     # array shape
     layout = get_layout(meta.layout_version)

@@ -106,3 +106,25 @@ def test_store_add_and_filter(tmp_path):
     water = list(store.entries(gloss="WATER"))
     assert len(water) == 1
     assert store.load(water[0]).meta.gloss == "WATER"
+
+
+# --- motion signs ------------------------------------------------------------
+@pytest.mark.parametrize("gloss", ["LETTER_J", "LETTER_Z", "HAPPY", "GOOD_MORNING",
+                                   "GOOD_AFTERNOON", "GOOD_EVENING"])
+def test_motion_signs_are_registered_as_dynamic(gloss):
+    assert VOCAB.languages["nsl"].entries[gloss].motion == "dynamic"
+
+def test_single_frame_motion_contribution_rejected():
+    s = make_sample(frames=1, gloss="HAPPY")
+    s.meta.source = "contribution"
+    assert "motion_too_short" in [p.code for p in validate(s, VOCAB) if p.level == "error"]
+
+def test_full_length_motion_contribution_accepted():
+    s = make_sample(frames=45, gloss="GOOD_MORNING")
+    s.meta.source = "contribution"
+    assert not has_errors(validate(s, VOCAB))
+
+def test_greetings_map_to_their_own_sign():
+    plan = VOCAB.plan_signs("nsl", "Good morning, I am happy")
+    assert plan[0] == {"type": "sign", "gloss": "GOOD_MORNING", "word": "good morning"}
+    assert {"type": "sign", "gloss": "HAPPY", "word": "happy"} in plan

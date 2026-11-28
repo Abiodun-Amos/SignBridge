@@ -6,8 +6,8 @@ moves at whatever pace the team has.
 ## Brick 1 — Data contract ✅
 Sample format (sequences; hands + body + face), keypoint layout v1,
 consent scopes, automatic validation, vocabulary registry (NSL and ASL
-seed lists), text → signs plan with fingerspelling fallback, file dataset
-store, importer for the July dataset, 15 tests.
+seed lists, 60 signs each, motion signs marked and length-checked), text → signs plan with fingerspelling fallback, file dataset
+store, importer for the July dataset, licences, 24 tests.
 
 ## Brick 2 — Capture tool
 A web page that runs in a phone browser, with nothing to install.
@@ -48,7 +48,7 @@ open dataset releases (only samples with `publish` consent).
 Continuous signing (sentences, not single signs), NSL grammar-aware
 translation, regional varieties and Hausa Sign Language, institution mode.
 
-## Open decisions
-1. **Licence for the code**: open source (e.g. Apache-2.0), or open core (pipeline open, hosted product closed)
-2. **Licence for contributed data**: CC BY 4.0, or a more restrictive licence
-3. **First language target**: NSL from the start, or ASL first while NSL data builds up
+## Decisions made (28 Nov 2026)
+1. **Code: open core.** This core is Apache-2.0; the hosted product is closed.
+2. **Contributed data: open**, CC BY 4.0 (only samples with `publish` consent).
+3. **First language: Nigerian Sign Language**, the standard variety taught in Nigerian deaf schools and most widely used in the country. ASL data is imported only to bootstrap models, since NSL is historically derived from it.

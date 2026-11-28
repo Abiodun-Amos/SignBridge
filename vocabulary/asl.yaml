@@ -409,6 +409,39 @@ entries:
   category: communication
   verified: false
   notes: ''
+- gloss: HAPPY
+  kind: word
+  motion: dynamic
+  english:
+  - happy
+  - glad
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: GOOD_MORNING
+  kind: phrase
+  motion: dynamic
+  english:
+  - good morning
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: GOOD_AFTERNOON
+  kind: phrase
+  motion: dynamic
+  english:
+  - good afternoon
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: GOOD_EVENING
+  kind: phrase
+  motion: dynamic
+  english:
+  - good evening
+  category: greeting
+  verified: false
+  notes: ''
 - gloss: SPACE
   kind: control
   motion: static
