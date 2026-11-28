@@ -1,4 +1,4 @@
-# Nigerian Sign Language vocabulary. One entry per sign. See docs/CONTRIBUTING.md to add signs.
+# Nigerian Sign Language vocabulary. One entry per sign. See CONTRIBUTING.md to add signs.
 language: nsl
 name: Nigerian Sign Language
 notes: 'Seed list from the SignBridge priority vocabulary. Every entry is verified: false until a Deaf NSL signer or certified interpreter confirms the sign; the fingerspelling and motion values are assumptions carried over from ASL, which NSL is historically derived from.'
@@ -354,7 +354,6 @@ entries:
   motion: dynamic
   english:
   - food
-  - eat
   category: needs
   verified: false
   notes: ''
@@ -440,5 +439,1478 @@ entries:
   english:
   - good evening
   category: greeting
+  verified: false
+  notes: ''
+- gloss: GOOD_NIGHT
+  kind: phrase
+  motion: dynamic
+  english:
+  - good night
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: WELCOME
+  kind: word
+  motion: dynamic
+  english:
+  - welcome
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: HOW_ARE_YOU
+  kind: phrase
+  motion: dynamic
+  english:
+  - how are you
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: FINE
+  kind: word
+  motion: dynamic
+  english:
+  - fine
+  - okay
+  - ok
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: NICE_TO_MEET_YOU
+  kind: phrase
+  motion: dynamic
+  english:
+  - nice to meet you
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: EXCUSE_ME
+  kind: phrase
+  motion: dynamic
+  english:
+  - excuse me
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: NAME
+  kind: word
+  motion: dynamic
+  english:
+  - name
+  category: greeting
+  verified: false
+  notes: ''
+- gloss: ME
+  kind: word
+  motion: static
+  english:
+  - i
+  - me
+  category: people
+  verified: false
+  notes: ''
+- gloss: YOU
+  kind: word
+  motion: static
+  english:
+  - you
+  category: people
+  verified: false
+  notes: ''
+- gloss: HE_SHE
+  kind: word
+  motion: static
+  english:
+  - he
+  - she
+  - him
+  - her
+  category: people
+  verified: false
+  notes: ''
+- gloss: WE
+  kind: word
+  motion: dynamic
+  english:
+  - we
+  - us
+  category: people
+  verified: false
+  notes: ''
+- gloss: THEY
+  kind: word
+  motion: dynamic
+  english:
+  - they
+  - them
+  category: people
+  verified: false
+  notes: ''
+- gloss: MY
+  kind: word
+  motion: static
+  english:
+  - my
+  - mine
+  category: people
+  verified: false
+  notes: ''
+- gloss: YOUR
+  kind: word
+  motion: static
+  english:
+  - your
+  - yours
+  category: people
+  verified: false
+  notes: ''
+- gloss: FAMILY
+  kind: word
+  motion: dynamic
+  english:
+  - family
+  category: people
+  verified: false
+  notes: ''
+- gloss: MOTHER
+  kind: word
+  motion: dynamic
+  english:
+  - mother
+  - mum
+  - mummy
+  - mama
+  category: people
+  verified: false
+  notes: ''
+- gloss: FATHER
+  kind: word
+  motion: dynamic
+  english:
+  - father
+  - dad
+  - daddy
+  - papa
+  category: people
+  verified: false
+  notes: ''
+- gloss: BROTHER
+  kind: word
+  motion: dynamic
+  english:
+  - brother
+  category: people
+  verified: false
+  notes: ''
+- gloss: SISTER
+  kind: word
+  motion: dynamic
+  english:
+  - sister
+  category: people
+  verified: false
+  notes: ''
+- gloss: CHILD
+  kind: word
+  motion: dynamic
+  english:
+  - child
+  - children
+  category: people
+  verified: false
+  notes: ''
+- gloss: BABY
+  kind: word
+  motion: dynamic
+  english:
+  - baby
+  category: people
+  verified: false
+  notes: ''
+- gloss: HUSBAND
+  kind: word
+  motion: dynamic
+  english:
+  - husband
+  category: people
+  verified: false
+  notes: ''
+- gloss: WIFE
+  kind: word
+  motion: dynamic
+  english:
+  - wife
+  category: people
+  verified: false
+  notes: ''
+- gloss: FRIEND
+  kind: word
+  motion: dynamic
+  english:
+  - friend
+  - friends
+  category: people
+  verified: false
+  notes: ''
+- gloss: MAN
+  kind: word
+  motion: dynamic
+  english:
+  - man
+  - men
+  category: people
+  verified: false
+  notes: ''
+- gloss: WOMAN
+  kind: word
+  motion: dynamic
+  english:
+  - woman
+  - women
+  category: people
+  verified: false
+  notes: ''
+- gloss: BOY
+  kind: word
+  motion: dynamic
+  english:
+  - boy
+  category: people
+  verified: false
+  notes: ''
+- gloss: GIRL
+  kind: word
+  motion: dynamic
+  english:
+  - girl
+  category: people
+  verified: false
+  notes: ''
+- gloss: DEAF
+  kind: word
+  motion: dynamic
+  english:
+  - deaf
+  category: people
+  verified: false
+  notes: ''
+- gloss: HEARING
+  kind: word
+  motion: dynamic
+  english:
+  - hearing
+  category: people
+  verified: false
+  notes: ''
+- gloss: INTERPRETER
+  kind: word
+  motion: dynamic
+  english:
+  - interpreter
+  category: people
+  verified: false
+  notes: ''
+- gloss: WHAT
+  kind: word
+  motion: dynamic
+  english:
+  - what
+  category: question
+  verified: false
+  notes: ''
+- gloss: WHERE
+  kind: word
+  motion: dynamic
+  english:
+  - where
+  category: question
+  verified: false
+  notes: ''
+- gloss: WHEN
+  kind: word
+  motion: dynamic
+  english:
+  - when
+  category: question
+  verified: false
+  notes: ''
+- gloss: WHO
+  kind: word
+  motion: dynamic
+  english:
+  - who
+  category: question
+  verified: false
+  notes: ''
+- gloss: WHY
+  kind: word
+  motion: dynamic
+  english:
+  - why
+  category: question
+  verified: false
+  notes: ''
+- gloss: HOW
+  kind: word
+  motion: dynamic
+  english:
+  - how
+  category: question
+  verified: false
+  notes: ''
+- gloss: HOW_MUCH
+  kind: phrase
+  motion: dynamic
+  english:
+  - how much
+  - how many
+  category: question
+  verified: false
+  notes: ''
+- gloss: WHICH
+  kind: word
+  motion: dynamic
+  english:
+  - which
+  category: question
+  verified: false
+  notes: ''
+- gloss: SICK
+  kind: word
+  motion: dynamic
+  english:
+  - sick
+  - ill
+  category: health
+  verified: false
+  notes: ''
+- gloss: MEDICINE
+  kind: word
+  motion: dynamic
+  english:
+  - medicine
+  - drug
+  - drugs
+  category: health
+  verified: false
+  notes: ''
+- gloss: INJECTION
+  kind: word
+  motion: dynamic
+  english:
+  - injection
+  category: health
+  verified: false
+  notes: ''
+- gloss: NURSE
+  kind: word
+  motion: dynamic
+  english:
+  - nurse
+  category: health
+  verified: false
+  notes: ''
+- gloss: PHARMACY
+  kind: word
+  motion: dynamic
+  english:
+  - pharmacy
+  - chemist
+  category: health
+  verified: false
+  notes: ''
+- gloss: BLOOD
+  kind: word
+  motion: dynamic
+  english:
+  - blood
+  category: health
+  verified: false
+  notes: ''
+- gloss: HEADACHE
+  kind: word
+  motion: dynamic
+  english:
+  - headache
+  category: health
+  verified: false
+  notes: ''
+- gloss: STOMACH
+  kind: word
+  motion: dynamic
+  english:
+  - stomach
+  - belly
+  category: health
+  verified: false
+  notes: ''
+- gloss: FEVER
+  kind: word
+  motion: dynamic
+  english:
+  - fever
+  - malaria
+  category: health
+  verified: false
+  notes: ''
+- gloss: PREGNANT
+  kind: word
+  motion: dynamic
+  english:
+  - pregnant
+  category: health
+  verified: false
+  notes: ''
+- gloss: BREATHE
+  kind: word
+  motion: dynamic
+  english:
+  - breathe
+  - breath
+  category: health
+  verified: false
+  notes: ''
+- gloss: DIZZY
+  kind: word
+  motion: dynamic
+  english:
+  - dizzy
+  category: health
+  verified: false
+  notes: ''
+- gloss: VOMIT
+  kind: word
+  motion: dynamic
+  english:
+  - vomit
+  category: health
+  verified: false
+  notes: ''
+- gloss: FIRE
+  kind: word
+  motion: dynamic
+  english:
+  - fire
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: POLICE
+  kind: word
+  motion: dynamic
+  english:
+  - police
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: DANGER
+  kind: word
+  motion: dynamic
+  english:
+  - danger
+  - dangerous
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: STOP
+  kind: word
+  motion: dynamic
+  english:
+  - stop
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: CALL
+  kind: word
+  motion: dynamic
+  english:
+  - call
+  - phone
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: ACCIDENT
+  kind: word
+  motion: dynamic
+  english:
+  - accident
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: THIEF
+  kind: word
+  motion: dynamic
+  english:
+  - thief
+  - robber
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: CAREFUL
+  kind: word
+  motion: dynamic
+  english:
+  - careful
+  category: emergency
+  verified: false
+  notes: ''
+- gloss: EAT
+  kind: word
+  motion: dynamic
+  english:
+  - eat
+  - eating
+  category: food
+  verified: false
+  notes: ''
+- gloss: DRINK
+  kind: word
+  motion: dynamic
+  english:
+  - drink
+  - drinking
+  category: food
+  verified: false
+  notes: ''
+- gloss: HUNGRY
+  kind: word
+  motion: dynamic
+  english:
+  - hungry
+  category: food
+  verified: false
+  notes: ''
+- gloss: THIRSTY
+  kind: word
+  motion: dynamic
+  english:
+  - thirsty
+  category: food
+  verified: false
+  notes: ''
+- gloss: YAM
+  kind: word
+  motion: dynamic
+  english:
+  - yam
+  category: food
+  verified: false
+  notes: ''
+- gloss: RICE
+  kind: word
+  motion: dynamic
+  english:
+  - rice
+  category: food
+  verified: false
+  notes: ''
+- gloss: BEANS
+  kind: word
+  motion: dynamic
+  english:
+  - beans
+  category: food
+  verified: false
+  notes: ''
+- gloss: BREAD
+  kind: word
+  motion: dynamic
+  english:
+  - bread
+  category: food
+  verified: false
+  notes: ''
+- gloss: GARRI
+  kind: word
+  motion: dynamic
+  english:
+  - garri
+  - gari
+  category: food
+  verified: false
+  notes: Local Nigerian sign; may vary by region. Confirm with Deaf signers.
+- gloss: EBA
+  kind: word
+  motion: dynamic
+  english:
+  - eba
+  category: food
+  verified: false
+  notes: Local Nigerian sign; may vary by region. Confirm with Deaf signers.
+- gloss: AMALA
+  kind: word
+  motion: dynamic
+  english:
+  - amala
+  category: food
+  verified: false
+  notes: Local Nigerian sign; may vary by region. Confirm with Deaf signers.
+- gloss: FUFU
+  kind: word
+  motion: dynamic
+  english:
+  - fufu
+  category: food
+  verified: false
+  notes: Local Nigerian sign; may vary by region. Confirm with Deaf signers.
+- gloss: PLANTAIN
+  kind: word
+  motion: dynamic
+  english:
+  - plantain
+  category: food
+  verified: false
+  notes: Local Nigerian sign; may vary by region. Confirm with Deaf signers.
+- gloss: EGG
+  kind: word
+  motion: dynamic
+  english:
+  - egg
+  - eggs
+  category: food
+  verified: false
+  notes: ''
+- gloss: MEAT
+  kind: word
+  motion: dynamic
+  english:
+  - meat
+  category: food
+  verified: false
+  notes: ''
+- gloss: FISH
+  kind: word
+  motion: dynamic
+  english:
+  - fish
+  category: food
+  verified: false
+  notes: ''
+- gloss: CHICKEN
+  kind: word
+  motion: dynamic
+  english:
+  - chicken
+  category: food
+  verified: false
+  notes: ''
+- gloss: SOUP
+  kind: word
+  motion: dynamic
+  english:
+  - soup
+  category: food
+  verified: false
+  notes: ''
+- gloss: TEA
+  kind: word
+  motion: dynamic
+  english:
+  - tea
+  category: food
+  verified: false
+  notes: ''
+- gloss: MILK
+  kind: word
+  motion: dynamic
+  english:
+  - milk
+  category: food
+  verified: false
+  notes: ''
+- gloss: BANANA
+  kind: word
+  motion: dynamic
+  english:
+  - banana
+  category: food
+  verified: false
+  notes: ''
+- gloss: PEPPER
+  kind: word
+  motion: dynamic
+  english:
+  - pepper
+  category: food
+  verified: false
+  notes: ''
+- gloss: SALT
+  kind: word
+  motion: dynamic
+  english:
+  - salt
+  category: food
+  verified: false
+  notes: ''
+- gloss: SUGAR
+  kind: word
+  motion: dynamic
+  english:
+  - sugar
+  category: food
+  verified: false
+  notes: ''
+- gloss: HOME
+  kind: word
+  motion: dynamic
+  english:
+  - home
+  - house
+  category: place
+  verified: false
+  notes: ''
+- gloss: SCHOOL
+  kind: word
+  motion: dynamic
+  english:
+  - school
+  category: place
+  verified: false
+  notes: ''
+- gloss: CHURCH
+  kind: word
+  motion: dynamic
+  english:
+  - church
+  category: place
+  verified: false
+  notes: ''
+- gloss: MOSQUE
+  kind: word
+  motion: dynamic
+  english:
+  - mosque
+  category: place
+  verified: false
+  notes: ''
+- gloss: MARKET
+  kind: word
+  motion: dynamic
+  english:
+  - market
+  - shop
+  category: place
+  verified: false
+  notes: ''
+- gloss: BANK
+  kind: word
+  motion: dynamic
+  english:
+  - bank
+  category: place
+  verified: false
+  notes: ''
+- gloss: OFFICE
+  kind: word
+  motion: dynamic
+  english:
+  - office
+  category: place
+  verified: false
+  notes: ''
+- gloss: ACCOUNT
+  kind: word
+  motion: dynamic
+  english:
+  - account
+  category: money
+  verified: false
+  notes: ''
+- gloss: DEPOSIT
+  kind: word
+  motion: dynamic
+  english:
+  - deposit
+  category: money
+  verified: false
+  notes: ''
+- gloss: WITHDRAW
+  kind: word
+  motion: dynamic
+  english:
+  - withdraw
+  - withdrawal
+  category: money
+  verified: false
+  notes: ''
+- gloss: TRANSFER
+  kind: word
+  motion: dynamic
+  english:
+  - transfer
+  category: money
+  verified: false
+  notes: ''
+- gloss: PAY
+  kind: word
+  motion: dynamic
+  english:
+  - pay
+  - payment
+  category: money
+  verified: false
+  notes: ''
+- gloss: BUY
+  kind: word
+  motion: dynamic
+  english:
+  - buy
+  category: money
+  verified: false
+  notes: ''
+- gloss: SELL
+  kind: word
+  motion: dynamic
+  english:
+  - sell
+  category: money
+  verified: false
+  notes: ''
+- gloss: TODAY
+  kind: word
+  motion: dynamic
+  english:
+  - today
+  category: time
+  verified: false
+  notes: ''
+- gloss: TOMORROW
+  kind: word
+  motion: dynamic
+  english:
+  - tomorrow
+  category: time
+  verified: false
+  notes: ''
+- gloss: YESTERDAY
+  kind: word
+  motion: dynamic
+  english:
+  - yesterday
+  category: time
+  verified: false
+  notes: ''
+- gloss: NOW
+  kind: word
+  motion: dynamic
+  english:
+  - now
+  category: time
+  verified: false
+  notes: ''
+- gloss: LATER
+  kind: word
+  motion: dynamic
+  english:
+  - later
+  category: time
+  verified: false
+  notes: ''
+- gloss: TIME
+  kind: word
+  motion: dynamic
+  english:
+  - time
+  category: time
+  verified: false
+  notes: ''
+- gloss: DAY
+  kind: word
+  motion: dynamic
+  english:
+  - day
+  category: time
+  verified: false
+  notes: ''
+- gloss: WEEK
+  kind: word
+  motion: dynamic
+  english:
+  - week
+  category: time
+  verified: false
+  notes: ''
+- gloss: MONTH
+  kind: word
+  motion: dynamic
+  english:
+  - month
+  category: time
+  verified: false
+  notes: ''
+- gloss: YEAR
+  kind: word
+  motion: dynamic
+  english:
+  - year
+  category: time
+  verified: false
+  notes: ''
+- gloss: MORNING
+  kind: word
+  motion: dynamic
+  english:
+  - morning
+  category: time
+  verified: false
+  notes: ''
+- gloss: AFTERNOON
+  kind: word
+  motion: dynamic
+  english:
+  - afternoon
+  category: time
+  verified: false
+  notes: ''
+- gloss: EVENING
+  kind: word
+  motion: dynamic
+  english:
+  - evening
+  category: time
+  verified: false
+  notes: ''
+- gloss: NIGHT
+  kind: word
+  motion: dynamic
+  english:
+  - night
+  category: time
+  verified: false
+  notes: ''
+- gloss: MONDAY
+  kind: word
+  motion: dynamic
+  english:
+  - monday
+  category: time
+  verified: false
+  notes: ''
+- gloss: TUESDAY
+  kind: word
+  motion: dynamic
+  english:
+  - tuesday
+  category: time
+  verified: false
+  notes: ''
+- gloss: WEDNESDAY
+  kind: word
+  motion: dynamic
+  english:
+  - wednesday
+  category: time
+  verified: false
+  notes: ''
+- gloss: THURSDAY
+  kind: word
+  motion: dynamic
+  english:
+  - thursday
+  category: time
+  verified: false
+  notes: ''
+- gloss: FRIDAY
+  kind: word
+  motion: dynamic
+  english:
+  - friday
+  category: time
+  verified: false
+  notes: ''
+- gloss: SATURDAY
+  kind: word
+  motion: dynamic
+  english:
+  - saturday
+  category: time
+  verified: false
+  notes: ''
+- gloss: SUNDAY
+  kind: word
+  motion: dynamic
+  english:
+  - sunday
+  category: time
+  verified: false
+  notes: ''
+- gloss: SAD
+  kind: word
+  motion: dynamic
+  english:
+  - sad
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: ANGRY
+  kind: word
+  motion: dynamic
+  english:
+  - angry
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: TIRED
+  kind: word
+  motion: dynamic
+  english:
+  - tired
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: AFRAID
+  kind: word
+  motion: dynamic
+  english:
+  - afraid
+  - scared
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: LOVE
+  kind: word
+  motion: dynamic
+  english:
+  - love
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: LIKE
+  kind: word
+  motion: dynamic
+  english:
+  - like
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: WANT
+  kind: word
+  motion: dynamic
+  english:
+  - want
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: NEED
+  kind: word
+  motion: dynamic
+  english:
+  - need
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: KNOW
+  kind: word
+  motion: dynamic
+  english:
+  - know
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: DONT_KNOW
+  kind: phrase
+  motion: dynamic
+  english:
+  - don't know
+  - do not know
+  - dont know
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: NOT
+  kind: word
+  motion: dynamic
+  english:
+  - not
+  category: feelings
+  verified: false
+  notes: ''
+- gloss: GO
+  kind: word
+  motion: dynamic
+  english:
+  - go
+  - going
+  category: action
+  verified: false
+  notes: ''
+- gloss: COME
+  kind: word
+  motion: dynamic
+  english:
+  - come
+  - coming
+  category: action
+  verified: false
+  notes: ''
+- gloss: SIT
+  kind: word
+  motion: dynamic
+  english:
+  - sit
+  category: action
+  verified: false
+  notes: ''
+- gloss: STAND
+  kind: word
+  motion: dynamic
+  english:
+  - stand
+  category: action
+  verified: false
+  notes: ''
+- gloss: WAIT
+  kind: word
+  motion: dynamic
+  english:
+  - wait
+  category: action
+  verified: false
+  notes: ''
+- gloss: GIVE
+  kind: word
+  motion: dynamic
+  english:
+  - give
+  category: action
+  verified: false
+  notes: ''
+- gloss: TAKE
+  kind: word
+  motion: dynamic
+  english:
+  - take
+  category: action
+  verified: false
+  notes: ''
+- gloss: WORK
+  kind: word
+  motion: dynamic
+  english:
+  - work
+  category: action
+  verified: false
+  notes: ''
+- gloss: LEARN
+  kind: word
+  motion: dynamic
+  english:
+  - learn
+  category: action
+  verified: false
+  notes: ''
+- gloss: TEACH
+  kind: word
+  motion: dynamic
+  english:
+  - teach
+  category: action
+  verified: false
+  notes: ''
+- gloss: READ
+  kind: word
+  motion: dynamic
+  english:
+  - read
+  category: action
+  verified: false
+  notes: ''
+- gloss: WRITE
+  kind: word
+  motion: dynamic
+  english:
+  - write
+  category: action
+  verified: false
+  notes: ''
+- gloss: SEE
+  kind: word
+  motion: dynamic
+  english:
+  - see
+  category: action
+  verified: false
+  notes: ''
+- gloss: LOOK
+  kind: word
+  motion: dynamic
+  english:
+  - look
+  category: action
+  verified: false
+  notes: ''
+- gloss: SPEAK
+  kind: word
+  motion: dynamic
+  english:
+  - speak
+  - talk
+  - say
+  category: action
+  verified: false
+  notes: ''
+- gloss: ASK
+  kind: word
+  motion: dynamic
+  english:
+  - ask
+  category: action
+  verified: false
+  notes: ''
+- gloss: TELL
+  kind: word
+  motion: dynamic
+  english:
+  - tell
+  category: action
+  verified: false
+  notes: ''
+- gloss: OPEN
+  kind: word
+  motion: dynamic
+  english:
+  - open
+  category: action
+  verified: false
+  notes: ''
+- gloss: CLOSE
+  kind: word
+  motion: dynamic
+  english:
+  - close
+  category: action
+  verified: false
+  notes: ''
+- gloss: FINISH
+  kind: word
+  motion: dynamic
+  english:
+  - finish
+  - finished
+  - done
+  category: action
+  verified: false
+  notes: ''
+- gloss: START
+  kind: word
+  motion: dynamic
+  english:
+  - start
+  - begin
+  category: action
+  verified: false
+  notes: ''
+- gloss: MORE
+  kind: word
+  motion: dynamic
+  english:
+  - more
+  category: action
+  verified: false
+  notes: ''
+- gloss: SIGN_LANGUAGE
+  kind: phrase
+  motion: dynamic
+  english:
+  - sign language
+  category: action
+  verified: false
+  notes: ''
+- gloss: GOOD
+  kind: word
+  motion: dynamic
+  english:
+  - good
+  category: describe
+  verified: false
+  notes: ''
+- gloss: BAD
+  kind: word
+  motion: dynamic
+  english:
+  - bad
+  category: describe
+  verified: false
+  notes: ''
+- gloss: BIG
+  kind: word
+  motion: dynamic
+  english:
+  - big
+  category: describe
+  verified: false
+  notes: ''
+- gloss: SMALL
+  kind: word
+  motion: dynamic
+  english:
+  - small
+  - little
+  category: describe
+  verified: false
+  notes: ''
+- gloss: HOT
+  kind: word
+  motion: dynamic
+  english:
+  - hot
+  category: describe
+  verified: false
+  notes: ''
+- gloss: COLD
+  kind: word
+  motion: dynamic
+  english:
+  - cold
+  category: describe
+  verified: false
+  notes: ''
+- gloss: NEW
+  kind: word
+  motion: dynamic
+  english:
+  - new
+  category: describe
+  verified: false
+  notes: ''
+- gloss: OLD
+  kind: word
+  motion: dynamic
+  english:
+  - old
+  category: describe
+  verified: false
+  notes: ''
+- gloss: CORRECT
+  kind: word
+  motion: dynamic
+  english:
+  - correct
+  category: describe
+  verified: false
+  notes: ''
+- gloss: WRONG
+  kind: word
+  motion: dynamic
+  english:
+  - wrong
+  category: describe
+  verified: false
+  notes: ''
+- gloss: NUMBER_0
+  kind: number
+  motion: static
+  english:
+  - '0'
+  - zero
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_11
+  kind: number
+  motion: dynamic
+  english:
+  - '11'
+  - eleven
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_12
+  kind: number
+  motion: dynamic
+  english:
+  - '12'
+  - twelve
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_13
+  kind: number
+  motion: dynamic
+  english:
+  - '13'
+  - thirteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_14
+  kind: number
+  motion: dynamic
+  english:
+  - '14'
+  - fourteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_15
+  kind: number
+  motion: dynamic
+  english:
+  - '15'
+  - fifteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_16
+  kind: number
+  motion: dynamic
+  english:
+  - '16'
+  - sixteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_17
+  kind: number
+  motion: dynamic
+  english:
+  - '17'
+  - seventeen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_18
+  kind: number
+  motion: dynamic
+  english:
+  - '18'
+  - eighteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_19
+  kind: number
+  motion: dynamic
+  english:
+  - '19'
+  - nineteen
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_20
+  kind: number
+  motion: dynamic
+  english:
+  - '20'
+  - twenty
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_100
+  kind: number
+  motion: dynamic
+  english:
+  - '100'
+  - hundred
+  - one hundred
+  category: numbers
+  verified: false
+  notes: ''
+- gloss: NUMBER_1000
+  kind: number
+  motion: dynamic
+  english:
+  - '1000'
+  - thousand
+  - one thousand
+  category: numbers
   verified: false
   notes: ''

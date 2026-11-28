@@ -92,8 +92,25 @@ def test_unknown_words_are_fingerspelled():
     assert plan[0]["glosses"] == ["LETTER_A", "LETTER_D", "LETTER_A"]
 
 def test_letters_do_not_hijack_words():
-    # "I" must not be matched as the sign for the letter I via english lookup
-    assert "i" not in VOCAB.english_index("nsl")
+    # the word "I" is the sign ME (a point), not the fingerspelled letter I
+    assert VOCAB.english_index("nsl")["i"] == "ME"
+    assert all(not e.english for e in VOCAB.languages["nsl"].entries.values() if e.kind == "letter")
+
+@pytest.mark.parametrize("language", ["nsl", "asl"])
+def test_no_spoken_word_maps_to_two_signs(language):
+    seen = {}
+    for e in VOCAB.languages[language].entries.values():
+        for w in e.english:
+            assert w.lower() not in seen, f"'{w}' maps to both {seen[w.lower()]} and {e.gloss}"
+            seen[w.lower()] = e.gloss
+
+def test_yam_and_nigerian_foods_present():
+    for g in ("YAM", "GARRI", "EBA", "AMALA", "PLANTAIN"):
+        assert VOCAB.has("nsl", g)
+
+def test_numbers_prefer_longest_phrase():
+    plan = VOCAB.plan_signs("nsl", "one hundred")
+    assert [p["gloss"] for p in plan] == ["NUMBER_100"]
 
 
 # --- store -------------------------------------------------------------------

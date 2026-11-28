@@ -6,7 +6,7 @@ moves at whatever pace the team has.
 ## Brick 1 — Data contract ✅
 Sample format (sequences; hands + body + face), keypoint layout v1,
 consent scopes, automatic validation, vocabulary registry (NSL and ASL
-seed lists, 60 signs each, motion signs marked and length-checked), text → signs plan with fingerspelling fallback, file dataset
+seed lists; NSL 236 signs, motion signs marked and length-checked), text → signs plan with fingerspelling fallback, file dataset
 store, importer for the July dataset, licences, 24 tests.
 
 ## Brick 2 — Capture tool
