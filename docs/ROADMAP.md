@@ -23,6 +23,7 @@ A web page that runs in a phone browser, with nothing to install.
 - Review queue: verified signers accept or reject samples
 - Vocabulary verification: Deaf signers confirm NSL entries
 - Public progress page (samples per sign, signers per sign) so contributors can see what is still needed
+- **"Teach SignBridge this sign"**: the brick 2 capture flow inside the app, so any user can contribute a missing sign
 
 ## Brick 4 — Training pipeline
 - Versioned dataset snapshots (sharded files, reproducible)
@@ -30,15 +31,20 @@ A web page that runs in a phone browser, with nothing to install.
 - Models: fast static model for fingerspelling + sequence model for words
 - Evaluation on signers the model has never seen (the number that predicts real-world use)
 - Model registry with model cards: what data, which licences, accuracy per sign
+- **Offline-ready models**: every model is also exported small enough to run on the phone itself, so offline mode is possible in brick 5
 
 ## Brick 5 — Sign → Speech app
-Favour's screens on real models. On-device inference where possible, so
-the app works without internet in a hospital or bank.
+Favour's screens on real models.
+- **Confirm before speaking**: the deaf user sees what was recognised and taps to speak it, or corrects it. In a hospital, a wrong word said aloud is worse than a short pause
+- **Nigerian voice**: Nigerian-accented English for spoken output; Yoruba, Hausa and Igbo later
+- **Offline mode**: recognition and speech run on the phone without internet, for hospitals and banks with poor signal
+- **Conversation mode** (needs brick 6 too): both directions on one screen, split face to face, so a real back-and-forth needs no mode switching. The hearing person's half shows signs; the deaf person's half shows text and camera feedback
 
 ## Brick 6 — Speech → Sign
 Sign asset library keyed by gloss (Daniel's avatar clips or recorded
 video), contributable like samples. Hooks onto `plan_signs()`, which
-already exists.
+already exists, including fingerspelling for names and unknown words.
+- **Learn mode**: hearing people learn basic NSL from the same sign library (watch, then practise with the camera checking them). Also a possible revenue line
 
 ## Brick 7 — Community and governance
 Deaf advisory group, interpreter partnerships, contributor guidelines,
@@ -47,6 +53,9 @@ open dataset releases (only samples with `publish` consent).
 ## Later
 Continuous signing (sentences, not single signs), NSL grammar-aware
 translation, regional varieties and Hausa Sign Language, institution mode.
+
+## Features accepted (28 Nov 2026)
+Conversation mode, confirm before speaking, Nigerian voice, "Teach SignBridge this sign", offline mode, learn mode. Each is listed under the brick that builds it.
 
 ## Decisions made (28 Nov 2026)
 1. **Code: open core.** This core is Apache-2.0; the hosted product is closed.
