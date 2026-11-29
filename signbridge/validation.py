@@ -22,7 +22,8 @@ MIN_FRAMES = 1
 MAX_FRAMES = 30 * 10          # 10 seconds at 30 fps; isolated signs are short
 MIN_FRAMES_DYNAMIC = 8      # ~0.25 s at 30 fps: below this, motion cannot be seen
 MIN_FPS_DYNAMIC = 12          # same as capture/js/frames.js MIN_FPS_MOVING
-MIN_HAND_PRESENCE = 0.6       # a hand must be visible in 60% of frames
+MIN_HAND_PRESENCE = 0.6
+MIN_DOMINANT_PRESENCE = 0.7  # same as capture/js/frames.js       # a hand must be visible in 60% of frames
 COORD_RANGE = (-0.5, 1.5)     # MediaPipe x/y are ~0-1; allow some overshoot
 
 
@@ -114,6 +115,11 @@ def validate(sample: Sample, vocabulary=None):
     # Only hands and face must stay in view. Body points such as the hips are
     # often below the picture when someone sits close to a phone or laptop,
     # and MediaPipe still estimates them far outside the frame; that is normal.
+    if meta.dominant_hand in ("left", "right") and any_hand > 0:
+        dom = sample.presence(f"{meta.dominant_hand}_hand").mean()
+        if dom < MIN_DOMINANT_PRESENCE:
+            warn("signing_hand_missing", f"signing hand ({meta.dominant_hand}) visible in only {dom:.0%} of frames")
+
     xy = np.concatenate([sample.group(g)[..., :2].ravel() for g in ("left_hand", "right_hand", "face")])
     xy = xy[~np.isnan(xy)]
     if xy.size and (xy.min() < COORD_RANGE[0] or xy.max() > COORD_RANGE[1]):

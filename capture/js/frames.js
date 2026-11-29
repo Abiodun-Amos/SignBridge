@@ -13,7 +13,9 @@ export const MIN_HAND_PRESENCE = 0.6;     // same as validation.py
 export const MIN_FPS_MOVING = 12;         // below this, moving signs lose their motion
 const POSE_LEFT_WRIST = 15;               // MediaPipe Pose numbering (the signer's own left)
 const POSE_RIGHT_WRIST = 16;
-const TRIM_MARGIN = 3;                    // frames kept before/after the hands appear
+const TRIM_MARGIN = 3;
+const DUPLICATE_DIST = 0.12;              // fraction of the frame
+export const MIN_DOMINANT_PRESENCE = 0.7; // the signing hand should be visible most of the time                    // frames kept before/after the hands appear
 
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 
@@ -46,6 +48,15 @@ export function assignHands(result) {
     const straight = dist2(a.image[0], lw) + dist2(b.image[0], rw);
     const swapped = dist2(a.image[0], rw) + dist2(b.image[0], lw);
     if (straight <= swapped) { out.left = a; out.right = b; } else { out.left = b; out.right = a; }
+  }
+  // Duplicate guard (found in the first phone recording, Nov 2026): when the
+  // hands come close, the tracker sometimes reports ONE hand twice. A hand
+  // that sits far from its own wrist but near the other wrist is that
+  // duplicate, so it is dropped. Two hands genuinely touching keep both,
+  // because then both wrists are close together too.
+  for (const [side, own, other] of [["left", lw, rw], ["right", rw, lw]]) {
+    const h = out[side];
+    if (h && dist2(h.image[0], own) > DUPLICATE_DIST ** 2 && dist2(h.image[0], other) < dist2(h.image[0], own)) out[side] = null;
   }
   return out;
 }
@@ -112,7 +123,7 @@ export function trimToSigning(frames, margin = TRIM_MARGIN) {
 
 // Friendly checks shown on the review screen, before anything is kept.
 // "error" = cannot be kept; "warning" = can be kept, but worth a redo.
-export function checkRecording(frames, entry) {
+export function checkRecording(frames, entry, dominantHand = null) {
   const problems = [];
   const n = frames.length;
   if (!n || !frames.some(f => f.present.left || f.present.right)) {
@@ -129,6 +140,9 @@ export function checkRecording(frames, entry) {
   }
   if (share("hand") < MIN_HAND_PRESENCE) {
     problems.push({ level: "warning", code: "hands_missing", message: "Your hands left the frame for part of the sign. Step back a little." });
+  }
+  if ((dominantHand === "left" || dominantHand === "right") && share(dominantHand) < MIN_DOMINANT_PRESENCE) {
+    problems.push({ level: "warning", code: "signing_hand_missing", message: `Your signing hand (${dominantHand}) was out of view for ${Math.round((1 - share(dominantHand)) * 100)}% of the sign. Step back or move the phone so your whole signing space fits on screen.` });
   }
   if (share("pose") < 0.5) {
     problems.push({ level: "warning", code: "body_missing", message: "Your shoulders were not visible. Step back so your upper body fits on screen." });

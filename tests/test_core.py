@@ -244,3 +244,10 @@ def test_slow_still_sign_is_fine():
     s.meta.gloss = "LETTER_A"
     s.timestamps = np.arange(10) * 500.0
     assert "low_fps" not in [p.code for p in validate(s, VOCAB)]
+
+
+def test_signing_hand_mostly_out_of_view_is_flagged():
+    s = make_sample(frames=20, dominant="right")
+    s.frames[10:, LAYOUT.group("right_hand").slice(), :] = np.nan
+    s.frames[10:, LAYOUT.group("left_hand").slice(), :] = 0.5
+    assert "signing_hand_missing" in [p.code for p in validate(s, VOCAB)]

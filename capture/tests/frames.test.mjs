@@ -46,6 +46,20 @@ test("hands are matched to the body's wrists, not to the model's labels", () => 
   assert.equal(h.right.image[0].x, 0.7);
 });
 
+test("one hand reported twice is caught (real phone glitch, Good Morning frame 50)", () => {
+  // numbers from the real recording: both "hands" near the signer's left wrist
+  const r = result({ labeledLeft: [0.68, 0.5], labeledRight: [0.67, 0.52], poseWrists: [[0.59, 0.5], [0.44, 0.5]] });
+  const h = assignHands(r);
+  assert.ok(h.left);
+  assert.equal(h.right, null);
+});
+
+test("two hands genuinely touching are both kept", () => {
+  const r = result({ labeledLeft: [0.52, 0.5], labeledRight: [0.48, 0.5], poseWrists: [[0.53, 0.5], [0.47, 0.5]] });
+  const h = assignHands(r);
+  assert.ok(h.left && h.right);
+});
+
 test("a single hand goes to the nearer wrist", () => {
   const r = result({ labeledLeft: [0.68, 0.5], poseWrists: [[0.3, 0.5], [0.7, 0.5]] });
   const h = assignHands(r);
@@ -92,6 +106,12 @@ test("quality checks: a slow device gets a speed warning for moving signs only",
   const slow = withHands(10).map((f, i) => ({ ...f, t: i * 250 }));      // 4 frames per second
   assert.ok(checkRecording(slow, { gloss: "GOOD_MORNING", motion: "dynamic" }).some(p => p.code === "low_fps" && p.level === "warning"));
   assert.ok(!checkRecording(slow, { gloss: "LETTER_A", motion: "static" }).some(p => p.code === "low_fps"));
+});
+
+test("quality checks: signing hand out of view is flagged", () => {
+  const frames = withHands(20).map((f, i) => i < 10 ? f : { ...f, present: { ...f.present, right: false, left: true } });
+  assert.ok(checkRecording(frames, { gloss: "HELLO", motion: "dynamic" }, "right").some(p => p.code === "signing_hand_missing"));
+  assert.ok(!checkRecording(withHands(20), { gloss: "HELLO", motion: "dynamic" }, "right").some(p => p.code === "signing_hand_missing"));
 });
 
 test("quality checks: a good recording passes", () => {

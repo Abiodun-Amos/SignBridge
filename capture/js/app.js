@@ -6,7 +6,7 @@ import { frameFromResult, trimToSigning, checkRecording, hasErrors, packSample, 
 import { createTracker, openCamera } from "./tracker.js";
 import * as store from "./storage.js";
 
-const APP_VERSION = "0.3.0";
+const APP_VERSION = "0.3.1";
 const CONSENT_VERSION = "v1";
 const DURATION_MS = { static: 2000, dynamic: 3500, phrase: 4500 };   // max recording length
 const COUNTDOWN = 3;
@@ -298,7 +298,7 @@ async function readCapturedFrames(c) {
 // --- review ----------------------------------------------------------------
 function showReview() {
   $("#review-title").textContent = pretty(current.gloss);
-  const problems = checkRecording(lastFrames, current);
+  const problems = checkRecording(lastFrames, current, settings.dominant_hand);
   $("#review-problems").innerHTML = problems.length
     ? problems.map(p => `<li class="${p.level}">${p.message}</li>`).join("")
     : `<li class="ok">Looks good: hands, shoulders and face were all tracked.</li>`;
