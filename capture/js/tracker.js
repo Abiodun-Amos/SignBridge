@@ -109,6 +109,14 @@ class Tracker {
   }
 
   stop() { this.running = false; }
+
+  // Reads one captured frame (an ImageBitmap). t in milliseconds; must keep
+  // increasing across calls, so keep the real spacing between frames.
+  detectAt(image, t) {
+    if (t <= this.lastT) t = this.lastT + 1;
+    this.lastT = t;
+    return this.landmarker.detectForVideo(image, t);
+  }
 }
 
 export async function openCamera(video) {

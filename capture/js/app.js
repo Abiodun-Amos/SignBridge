@@ -6,7 +6,7 @@ import { frameFromResult, trimToSigning, checkRecording, hasErrors, packSample, 
 import { createTracker, openCamera } from "./tracker.js";
 import * as store from "./storage.js";
 
-const APP_VERSION = "0.2.1";
+const APP_VERSION = "0.3.0";
 const CONSENT_VERSION = "v1";
 const DURATION_MS = { static: 2000, dynamic: 3500, phrase: 4500 };   // max recording length
 const COUNTDOWN = 3;
@@ -19,7 +19,6 @@ let settings = store.loadSettings();
 let vocab = null;           // entries for LANGUAGE
 let tracker = null;
 let current = null;         // vocabulary entry being recorded
-let recording = null;       // { frames, startedAt, entry }
 let lastFrames = null;      // trimmed frames awaiting review
 let replayTimer = null;
 
@@ -120,13 +119,26 @@ $("#sign-list").addEventListener("click", e => {
 });
 
 // --- camera + tracking -------------------------------------------------------
+// Two stages, so slow phones still capture smooth motion:
+//   1. while the person signs, the camera only CAPTURES frames (cheap, full speed);
+//   2. afterwards the tracker READS each captured frame, at whatever speed the
+//      phone manages, with a progress bar. Each frame is discarded as soon as
+//      it has been read: no video is ever stored or sent.
+const CAPTURE_FPS = { static: 10, dynamic: 20 };   // frames captured per second
+const CAPTURE_LONG_SIDE = 480;                      // px; plenty for tracking, light on memory
+const MAX_CAPTURE_FRAMES = 100;
+
 let stream = null;
+let capture = null;      // frames being captured right now
+let processing = null;   // the read-after-recording job, if running
+let lastDims = {};
 
 function stopCamera() {
   tracker?.stop();
   stream?.getTracks().forEach(t => t.stop());
   stream = null;
-  recording = null;
+  if (capture) { capture.done = true; capture.bitmaps.forEach(b => b?.close()); capture = null; }
+  if (processing) processing.cancelled = true;
   document.body.classList.remove("recording");
 }
 
@@ -140,6 +152,7 @@ async function startRecordScreen(entry) {
   $("#btn-record").disabled = true;
   $("#btn-record").hidden = false;
   $("#btn-stop").hidden = true;
+  $("#speed").textContent = "";
   show("record");
 
   const status = $("#stage-status");
@@ -151,7 +164,7 @@ async function startRecordScreen(entry) {
     if (!stream) return;                         // left the screen while loading
     status.textContent = "Step back until your hands, shoulders and face are all on screen.";
     $("#btn-record").disabled = false;
-    tracker.start($("#video"), onTrackedFrame);
+    tracker.start($("#video"), onTrackedFrame);  // live preview, only to help with framing
   } catch (err) {
     status.textContent = "";
     $("#record-hint").textContent = err.name === "NotAllowedError"
@@ -160,27 +173,21 @@ async function startRecordScreen(entry) {
   }
 }
 
+const kindOf = entry => (entry.kind === "phrase" ? "phrase" : entry.motion);
+
 function onTrackedFrame(result, t) {
   const frame = frameFromResult(result);
-  frame.t = t;
   drawFrame($("#overlay"), frame.image, $("#video"));
   $("#see-hands").classList.toggle("on", frame.present.left || frame.present.right);
   $("#see-body").classList.toggle("on", frame.present.pose);
   $("#see-face").classList.toggle("on", frame.present.face);
   if (tracker?.fps && (!onTrackedFrame.last || t - onTrackedFrame.last > 500)) {
     onTrackedFrame.last = t;
-    const fps = Math.round(tracker.fps), slow = fps < 12;
-    const el = $("#speed");
-    el.textContent = `Tracking speed: ${fps} frames per second (${tracker.delegate === "GPU" ? "graphics chip" : "processor only"})`
-      + (slow ? ". Too slow for moving signs; still letters are fine." : "");
-    el.classList.toggle("slow", slow);
-  }
-
-  if (recording) {
-    recording.frames.push(frame);
-    const elapsed = t - recording.startedAt;
-    $("#progress-bar").style.width = `${Math.min(100, (elapsed / recording.max) * 100)}%`;
-    if (elapsed >= recording.max) finishRecording();
+    const fps = Math.max(1, Math.round(tracker.fps));
+    const frames = (DURATION_MS[kindOf(current)] / 1000) * CAPTURE_FPS[current.motion];
+    const wait = Math.ceil(frames / fps);
+    $("#speed").textContent = `Tracking speed: ${fps} frames per second (${tracker.delegate === "GPU" ? "graphics chip" : "processor only"}).`
+      + (wait > 3 ? ` Your sign is captured at full speed, then read: about ${wait} seconds on this device.` : "");
   }
 }
 
@@ -195,27 +202,97 @@ $("#btn-record").addEventListener("click", async () => {
   }
   cd.textContent = "";
   if (!stream || !$("#screen-record").classList.contains("active")) return;   // left during the countdown
+  tracker.stop();                                 // free the phone for capturing
+  $("#overlay").getContext("2d").clearRect(0, 0, $("#overlay").width, $("#overlay").height);
   $("#stage-status").textContent = "Sign now";
   document.body.classList.add("recording");
   $("#btn-record").hidden = true;
   $("#btn-stop").hidden = false;
-  const v = $("#video");
-  recording = { frames: [], startedAt: performance.now(), delegate: tracker.delegate, max: DURATION_MS[current.kind === "phrase" ? "phrase" : current.motion],
-                dims: { video_width: v.videoWidth || null, video_height: v.videoHeight || null } };
+  startCapture();
 });
 
-$("#btn-stop").addEventListener("click", () => recording && finishRecording());
+$("#btn-stop").addEventListener("click", () => capture && finishCapture());
 
-let lastDims = {};
-function finishRecording() {
-  const frames = recording.frames;
-  lastDims = { ...recording.dims, delegate: recording.delegate };
-  recording = null;
+async function grabFrame(video) {
+  const w = video.videoWidth, h = video.videoHeight;
+  const k = Math.min(1, CAPTURE_LONG_SIDE / Math.max(w, h));
+  try {
+    return await createImageBitmap(video, { resizeWidth: Math.round(w * k), resizeHeight: Math.round(h * k), resizeQuality: "medium" });
+  } catch {
+    return createImageBitmap(video);              // browsers without resize support
+  }
+}
+
+function startCapture() {
+  const v = $("#video");
+  const c = capture = {
+    bitmaps: [], times: [], pending: 0, done: false, last: -Infinity,
+    startedAt: performance.now(),
+    max: DURATION_MS[kindOf(current)],
+    fps: CAPTURE_FPS[current.motion],
+    dims: { video_width: v.videoWidth || null, video_height: v.videoHeight || null },
+    delegate: tracker.delegate,
+  };
+  const interval = 1000 / c.fps;
+  const hasRVFC = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
+  const tick = () => {
+    if (c.done) return;
+    const now = performance.now();
+    if (now - c.last >= interval * 0.85 && c.bitmaps.length < MAX_CAPTURE_FRAMES) {
+      c.last = now;
+      const i = c.bitmaps.push(null) - 1;
+      c.times.push(now);
+      c.pending++;
+      grabFrame(v).then(b => { if (c.done && !c.finishing) b.close(); else c.bitmaps[i] = b; })
+                  .catch(() => {}).finally(() => c.pending--);
+    }
+    const elapsed = now - c.startedAt;
+    $("#progress-bar").style.width = `${Math.min(100, (elapsed / c.max) * 100)}%`;
+    if (elapsed >= c.max) { finishCapture(); return; }
+    hasRVFC ? v.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+async function finishCapture() {
+  const c = capture;
+  if (!c || c.done) return;
+  c.done = true;
+  c.finishing = true;
+  capture = null;
   document.body.classList.remove("recording");
-  $("#progress-bar").style.width = "0";
-  stopCamera();
+  $("#btn-stop").hidden = true;
+  while (c.pending > 0) await new Promise(r => setTimeout(r, 10));
+  stream?.getTracks().forEach(t => t.stop());    // camera off; frames are in memory
+  stream = null;
+  const frames = await readCapturedFrames(c);
+  if (!frames) return;                           // cancelled (left the screen)
+  lastDims = { ...c.dims, delegate: c.delegate, capture_mode: "record-then-track", capture_fps: c.fps };
   lastFrames = trimToSigning(frames);
   showReview();
+}
+
+async function readCapturedFrames(c) {
+  const job = processing = { cancelled: false };
+  const items = c.bitmaps.map((b, i) => ({ b, t: c.times[i] })).filter(x => x.b);
+  const status = $("#stage-status"), canvas = $("#overlay"), bar = $("#progress-bar");
+  const frames = [];
+  const base = tracker.lastT + 1000, t0 = items[0]?.t ?? 0;
+  for (let i = 0; i < items.length; i++) {
+    if (job.cancelled) { items.slice(i).forEach(x => x.b.close()); return null; }
+    const { b, t } = items[i];
+    const frame = frameFromResult(tracker.detectAt(b, base + (t - t0)));
+    frame.t = t;                                 // real capture time, for animation
+    frames.push(frame);
+    drawFrame(canvas, frame.image, { videoWidth: b.width, videoHeight: b.height }, false, b);
+    b.close();                                   // this frame is gone for good
+    status.textContent = `Reading your signing… ${Math.round(((i + 1) / items.length) * 100)}%`;
+    bar.style.width = `${((i + 1) / items.length) * 100}%`;
+    await new Promise(r => setTimeout(r, 0));    // let the screen update
+  }
+  bar.style.width = "0";
+  processing = null;
+  return frames;
 }
 
 // --- review ----------------------------------------------------------------
@@ -268,7 +345,7 @@ const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10]
   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const POSE_LINKS = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
 
-function drawFrame(canvas, image, video, light = false) {
+function drawFrame(canvas, image, video, light = false, background = null) {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== w * devicePixelRatio) { canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio; }
   const ctx = canvas.getContext("2d");
@@ -277,6 +354,7 @@ function drawFrame(canvas, image, video, light = false) {
   // map normalised video coords onto the canvas, matching object-fit: cover
   const vw = video?.videoWidth || 4, vh = video?.videoHeight || 3;
   const scale = Math.max(w / vw, h / vh), ox = (w - vw * scale) / 2, oy = (h - vh * scale) / 2;
+  if (background) ctx.drawImage(background, ox, oy, vw * scale, vh * scale);
   const P = i => { const x = image[i * 3], y = image[i * 3 + 1]; return Number.isNaN(x) ? null : [ox + x * vw * scale, oy + y * vh * scale]; };
   const slot = (group, src) => GROUPS[group].start + GROUPS[group].source.indexOf(src);
   const line = (a, b) => { const p = P(a), q = P(b); if (p && q) { ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } };

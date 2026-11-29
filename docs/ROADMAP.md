@@ -17,6 +17,7 @@ A web page that runs in a phone browser, with nothing to install.
 - Records image coordinates, 3D world coordinates, face expression scores and real frame timing, so every recording can later animate the avatar
 - Saves layout-v1 samples on the phone; exports one gzip file; `import-capture` brings it into the dataset. Upload comes with brick 3
 - Built: consent v1 (docs/consent/v1.md), 236-sign list with search and categories, live tracking feedback, automatic trimming, quality checks, replay before keeping, delete and withdraw. Tested end to end in a phone-sized browser with a stand-in tracker; still needs a test with the real tracker on real phones
+- Record first, track after (Nov 2026): the first phone test tracked live at 2–3 frames per second, too few for moving signs. Frames are now captured at 20 per second and read afterwards, so motion is smooth on any phone at the cost of a short wait
 - Not yet: reference videos showing each sign (needs the avatar or recorded examples)
 - Fixes the camera-mismatch problem for good: training data comes from the same kind of phone cameras the app will run on
 

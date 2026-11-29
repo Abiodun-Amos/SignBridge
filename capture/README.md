@@ -5,6 +5,18 @@ keep only tracked points (hands, arms, shoulders, face, face expressions,
 3D positions, timing), never video, and stay on the phone until the
 contributor downloads them.
 
+## How recording works
+
+Tracking every body point live is too heavy for many phones (the first
+phone test managed 2–3 frames per second). So recording happens in two
+stages:
+
+1. **Capture.** While the person signs, the camera only grabs frames: 20 per second for moving signs, 10 for still ones. That is cheap, so it keeps up on any phone.
+2. **Read.** Afterwards the tracker reads each captured frame at whatever pace the phone manages, with a progress bar. Each frame is deleted from memory as soon as it has been read. No video is stored or sent.
+
+The record screen shows the device's tracking speed and how long the
+reading step will take, so slow phones are never a surprise.
+
 ## Put it online (free, GitHub Pages)
 
 1. On GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, choose `main` and `/ (root)`, save.
