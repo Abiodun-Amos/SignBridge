@@ -58,6 +58,16 @@ python -m signbridge import-asl-alphabet path/to/asl_landmarks.csv --data data/
 python -m signbridge stats --data data/
 ```
 
+## Check recordings yourself
+
+```bash
+pip install -e ".[notebooks]"
+jupyter notebook notebooks/01_check_recordings.ipynb
+```
+Point it at a file downloaded from the capture tool to see frames, speed,
+which body parts were tracked, hand paths, face movement and skeleton
+snapshots.
+
 ## Repository layout
 
 ```
@@ -69,6 +79,7 @@ signbridge/            core Python package (the data contract)
   store.py             where samples live, manifest, stats
   importers/           converters for public datasets and capture-tool exports
 capture/               brick 2: the phone recording tool (static web page)
+notebooks/             Jupyter notebooks (inspecting recordings; ML experiments from brick 4)
 vocabulary/            nsl.yaml, asl.yaml: the signs SignBridge knows
 tests/
 docs/
