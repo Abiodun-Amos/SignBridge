@@ -41,10 +41,10 @@ def db():
     admin.close()
 
 
-def user(db, email=None, anonymous=True):
+def user(db, email=None, anonymous=True, confirmed=True):
     cur = db.cursor()
-    cur.execute("insert into auth.users (email, is_anonymous) values (%s, %s) returning id",
-                (email, anonymous))
+    cur.execute("insert into auth.users (email, is_anonymous, email_confirmed_at) values (%s, %s, %s) returning id",
+                (email, anonymous, "now()" if (email and confirmed) else None))
     return str(cur.fetchone()[0])
 
 
@@ -97,8 +97,11 @@ def insert(who, row, **extra):
 def people(db):
     a, b = user(db), user(db)
     rev = user(db, email="reviewer@example.com", anonymous=False)
-    db.cursor().execute("insert into public.reviewers (user_id) values (%s)", (rev,))
-    return {"a": a, "b": b, "rev": rev}
+    admin = user(db, email="amos@example.com", anonymous=False)
+    cur = db.cursor()
+    cur.execute("insert into public.reviewers (user_id) values (%s)", (rev,))
+    cur.execute("insert into public.reviewers (user_id, is_admin) values (%s, true)", (admin,))
+    return {"a": a, "b": b, "rev": rev, "admin": admin}
 
 
 # --- contributors ------------------------------------------------------------
@@ -237,3 +240,82 @@ def test_public_progress_gives_counts_only(db, people):
 def test_migration_can_run_twice(db):
     for m in MIGRATIONS:
         db.cursor().execute(m.read_text())
+
+
+# --- adding reviewers from the review page -------------------------------------
+def rpc(who, call, *args):
+    return who.run(f"select {call}", args, fetch=True)[0][0]
+
+
+def test_admin_invites_someone_new_who_then_claims(db, people):
+    A = As(db, people["admin"])
+    assert rpc(A, "public.invite_reviewer(%s)", "  New.Person@Example.com ") == "invited"
+    newbie = user(db, email="new.person@example.com", anonymous=False)     # signs in later
+    N = As(db, newbie)
+    assert rpc(N, "public.is_reviewer()") is False
+    assert rpc(N, "public.claim_reviewer_invite()") is True
+    assert rpc(N, "public.is_reviewer()") is True
+    assert rpc(N, "public.claim_reviewer_invite()") is False                 # invite used up
+
+
+def test_admin_adds_existing_user_at_once(db, people):
+    existing = user(db, email="existing@example.com", anonymous=False)
+    assert rpc(As(db, people["admin"]), "public.invite_reviewer(%s)", "existing@example.com") == "added"
+    assert rpc(As(db, existing), "public.is_reviewer()") is True
+
+
+def test_unconfirmed_email_cannot_claim(db, people):
+    rpc(As(db, people["admin"]), "public.invite_reviewer(%s)", "pretender@example.com")
+    fake = user(db, email="pretender@example.com", anonymous=False, confirmed=False)
+    assert rpc(As(db, fake), "public.claim_reviewer_invite()") is False
+    assert rpc(As(db, fake), "public.is_reviewer()") is False
+
+
+def test_uninvited_user_cannot_claim(db, people):
+    stranger = user(db, email="stranger@example.com", anonymous=False)
+    assert rpc(As(db, stranger), "public.claim_reviewer_invite()") is False
+
+
+def test_ordinary_reviewer_cannot_invite_or_remove(db, people):
+    R = As(db, people["rev"])
+    with pytest.raises(psycopg2.Error, match="Only an admin"):
+        rpc(R, "public.invite_reviewer(%s)", "friend@example.com")
+    with pytest.raises(psycopg2.Error, match="Only an admin"):
+        rpc(R, "public.remove_reviewer(%s)", "amos@example.com")
+    with pytest.raises(psycopg2.Error, match="Only an admin"):
+        R.run("select * from public.review_team()", fetch=True)
+
+
+def test_contributor_cannot_invite(db, people):
+    with pytest.raises(psycopg2.Error, match="Only an admin"):
+        rpc(As(db, people["a"]), "public.invite_reviewer(%s)", "me@example.com")
+
+
+def test_admin_sees_team_and_removes_reviewer(db, people):
+    A = As(db, people["admin"])
+    temp = user(db, email="temp@example.com", anonymous=False)
+    rpc(A, "public.invite_reviewer(%s)", "temp@example.com")
+    rpc(A, "public.invite_reviewer(%s)", "later@example.com")
+    team = {e: r for e, r, _ in A.run("select * from public.review_team()", fetch=True)}
+    assert team["amos@example.com"] == "admin" and team["temp@example.com"] == "reviewer"
+    assert team["later@example.com"] == "invited"
+    assert rpc(A, "public.remove_reviewer(%s)", "temp@example.com") == "removed"
+    assert rpc(As(db, temp), "public.is_reviewer()") is False
+    assert rpc(A, "public.remove_reviewer(%s)", "later@example.com") == "not found"   # invite cancelled, no account
+    team = {e for e, _, _ in A.run("select * from public.review_team()", fetch=True)}
+    assert "later@example.com" not in team
+
+
+def test_admin_cannot_remove_self(db, people):
+    with pytest.raises(psycopg2.Error, match="cannot remove yourself"):
+        rpc(As(db, people["admin"]), "public.remove_reviewer(%s)", "amos@example.com")
+
+
+def test_bad_email_refused(db, people):
+    with pytest.raises(psycopg2.Error, match="email"):
+        rpc(As(db, people["admin"]), "public.invite_reviewer(%s)", "not-an-email")
+
+
+def test_invites_table_hidden_from_apps(db, people):
+    with pytest.raises(psycopg2.Error):
+        As(db, people["rev"]).run("select * from public.reviewer_invites", fetch=True)

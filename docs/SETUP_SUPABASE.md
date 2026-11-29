@@ -15,7 +15,7 @@ match exactly, look for the nearest equivalent.
 
 ## 2. Create the tables and rules
 1. Open **SQL Editor → New query**.
-2. Paste the whole of `platform/supabase/migrations/20261129000000_contributions.sql` and click **Run**.
+2. Paste the whole of `platform/supabase/migrations/20261129000000_contributions.sql` and click **Run**. Then do the same with `20261129010000_reviewer_invites.sql`.
 3. It should finish with "Success". Running it again is harmless.
 
 This creates the recordings table, the reviewers list, the private file
@@ -56,12 +56,19 @@ export const CONTACT = "an email address contributors can write to";
 ```
 Commit and push. GitHub Pages updates in about a minute.
 
-## 7. Make yourself a reviewer
-1. Open `https://abiodun-amos.github.io/SignBridge/review/`, enter your email and open the sign-in link it sends.
-2. The page says you're not a reviewer yet and shows one line of SQL with your account id.
-3. Run that line in the **SQL Editor**, then reload the review page.
+## 7. Make yourself the admin (once) and add reviewers
+Contributors never do this: they just record. This is only for the people
+who approve recordings.
 
-Add other trusted reviewers the same way, ideally Deaf NSL signers.
+**You, once:**
+1. In the **SQL Editor**, also run `platform/supabase/migrations/20261129010000_reviewer_invites.sql`.
+2. Open `https://abiodun-amos.github.io/SignBridge/review/`, enter your email and open the sign-in link it sends.
+3. The page shows one line of SQL under "Setting up SignBridge yourself?". Run it in the **SQL Editor**, then reload the page.
+
+**Everyone after you, with no SQL:** on the review page, open **Review team**,
+type their email and press **Add reviewer**. They open the review page,
+sign in with that same email, and can review straight away. **Remove**
+takes access away. Ideally add Deaf NSL signers.
 
 ## 8. Bring accepted recordings into your dataset
 In PowerShell, from the project folder (the secret key comes from the same

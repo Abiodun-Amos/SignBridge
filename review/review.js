@@ -157,6 +157,32 @@ document.addEventListener("keydown", e => {
   }
 });
 
+// --- review team (admins only; the database enforces it) ---------------------
+async function loadTeam() {
+  let team = [];
+  try { team = await cloud.reviewTeam(); } catch (err) { toast(err.message); }
+  const me = $("#who").textContent.toLowerCase();
+  $("#team-list").innerHTML = team.map(t => `<li><span>${escapeHtml(t.email)}<span class="role role-${t.role}">${
+    t.role === "invited" ? "invited, not signed in yet" : t.role}</span></span>${
+    t.role === "admin" ? "" : `<button data-remove="${escapeHtml(t.email)}">${t.role === "invited" ? "Cancel" : "Remove"}</button>`}</li>`).join("");
+}
+$("#invite-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#invite-email").value.trim();
+  try {
+    const r = await cloud.inviteReviewer(email);
+    toast(r === "added" ? `${email} can review now` : `Invited ${email}. They can review once they sign in here.`);
+    $("#invite-email").value = "";
+    loadTeam();
+  } catch (err) { toast(err.message); }
+});
+$("#team-list").addEventListener("click", async e => {
+  const email = e.target.closest("[data-remove]")?.dataset.remove;
+  if (!email || !confirm(`Remove ${email} from the review team?`)) return;
+  try { await cloud.removeReviewer(email); toast(`Removed ${email}`); loadTeam(); }
+  catch (err) { toast(err.message); }
+});
+
 const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // --- start ---------------------------------------------------------------------
@@ -171,10 +197,11 @@ const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<":
   if (!s) return show("signin");
   if (!s.isReviewer) {
     $("#nr-email").textContent = s.user.email || s.user.id;
-    $("#nr-sql").textContent = `insert into public.reviewers (user_id, note)\nvalues ('${s.user.id}', '${(s.user.email || "").replace(/'/g, "")}');`;
+    $("#nr-sql").textContent = `insert into public.reviewers (user_id, note, is_admin)\nvalues ('${s.user.id}', '${(s.user.email || "").replace(/'/g, "")}', true)\non conflict (user_id) do update set is_admin = true;`;
     return show("notreviewer");
   }
   $("#who").textContent = s.user.email;
   show("queue");
+  if (s.isAdmin) { $("#team").hidden = false; loadTeam(); }
   loadQueue();
 })();

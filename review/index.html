@@ -40,11 +40,14 @@
     <section id="screen-notreviewer" class="screen">
       <h1 class="h1">You're signed in, but not a reviewer yet</h1>
       <p class="lead">Signed in as <strong id="nr-email"></strong>.</p>
-      <div class="card card-cream">
-        <p>An admin makes you a reviewer by running this in Supabase (SQL Editor):</p>
-        <pre id="nr-sql" class="sql"></pre>
-        <p class="small">Then reload this page.</p>
+      <div class="card">
+        <p><strong>Were you invited?</strong> Ask the person who invited you to add exactly this email on their review page, then reload this page.</p>
       </div>
+      <details class="card card-cream">
+        <summary><strong>Setting up SignBridge yourself?</strong> Make yourself the admin (once)</summary>
+        <p>Run this once in Supabase (SQL Editor → New query → Run), then reload this page:</p>
+        <pre id="nr-sql" class="sql"></pre>
+      </details>
       <button class="btn btn-ghost btn-wide" data-signout>Sign out</button>
     </section>
 
@@ -57,6 +60,16 @@
         </div>
         <div class="counts" id="counts"></div>
       </div>
+      <details id="team" class="team card card-cream" hidden>
+        <summary class="h2">Review team <span class="muted small">(only you, as admin, can see this)</span></summary>
+        <form id="invite-form" class="invite-row">
+          <label class="visually-hidden" for="invite-email">Email of the new reviewer</label>
+          <input id="invite-email" type="email" class="field" required placeholder="Their email, e.g. ada@example.com">
+          <button class="btn btn-ink" type="submit">Add reviewer</button>
+        </form>
+        <p class="small">They open this page, sign in with that same email, and can review straight away.</p>
+        <ul id="team-list" class="team-list"></ul>
+      </details>
       <div class="filters">
         <div class="chips" role="group" aria-label="Show">
           <button class="chip" data-status="pending" aria-pressed="true">Waiting</button>

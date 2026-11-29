@@ -112,8 +112,28 @@ export async function reviewerSession() {
   const { data } = await sb.auth.getSession();
   const user = data?.session?.user;
   if (!user || user.is_anonymous) return null;
-  const isReviewer = fail(await sb.rpc("is_reviewer"), "Could not check reviewer access");
-  return { user, isReviewer };
+  let isReviewer = fail(await sb.rpc("is_reviewer"), "Could not check reviewer access");
+  if (!isReviewer) {
+    // someone may have invited this email: turn the invite into access
+    const claim = await sb.rpc("claim_reviewer_invite");
+    if (!claim.error && claim.data) isReviewer = true;
+  }
+  const isAdmin = isReviewer ? Boolean((await sb.rpc("is_admin")).data) : false;
+  return { user, isReviewer, isAdmin };
+}
+
+// --- admins: the review team -------------------------------------------------
+export async function inviteReviewer(email) {
+  const sb = await getClient();
+  return fail(await sb.rpc("invite_reviewer", { invite_email: email }), "Could not add the reviewer");
+}
+export async function reviewTeam() {
+  const sb = await getClient();
+  return fail(await sb.rpc("review_team"), "Could not load the review team") || [];
+}
+export async function removeReviewer(email) {
+  const sb = await getClient();
+  return fail(await sb.rpc("remove_reviewer", { target_email: email }), "Could not remove");
 }
 
 export async function sendSignInLink(email) {

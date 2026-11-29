@@ -17,6 +17,7 @@ create schema auth;
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,
+  email_confirmed_at timestamptz,
   is_anonymous boolean not null default false
 );
 -- Supabase reads the signed-in user from the request's JWT; tests set it with

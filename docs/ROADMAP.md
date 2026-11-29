@@ -27,7 +27,7 @@ A web page that runs in a phone browser, with nothing to install.
 - Review queue: verified signers accept or reject samples
 - Vocabulary verification: Deaf signers confirm NSL entries
 - Public progress page (samples per sign, signers per sign) so contributors can see what is still needed
-- Built (Nov 2026) on Supabase: anonymous contributor accounts, upload after "Keep" with an offline queue, status shown to contributors, delete one or all uploads, withdraw consent deletes everything; review page with skeleton replay, reasons, keyboard shortcuts; `sync` and `delete-signer` commands; consent v2. Access rules tested on PostgreSQL (19 tests). Setup: docs/SETUP_SUPABASE.md
+- Built (Nov 2026) on Supabase: anonymous contributor accounts, upload after "Keep" with an offline queue, status shown to contributors, delete one or all uploads, withdraw consent deletes everything; review page with skeleton replay, reasons, keyboard shortcuts, and an admin-only "Add a reviewer" box (invite by email, no SQL); `sync` and `delete-signer` commands; consent v2. Access rules tested on PostgreSQL (19 tests). Setup: docs/SETUP_SUPABASE.md
 - Public progress counts (accepted recordings and people per sign) show in the capture app's sign list
 - **"Teach SignBridge this sign"**: the brick 2 capture flow inside the app, so any user can contribute a missing sign
 
