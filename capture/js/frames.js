@@ -10,6 +10,7 @@ export const FORMAT = "signbridge-capture";
 export const FORMAT_VERSION = 1;
 export const MIN_FRAMES_DYNAMIC = 8;      // same as validation.py
 export const MIN_HAND_PRESENCE = 0.6;     // same as validation.py
+export const MIN_FPS_MOVING = 12;         // below this, moving signs lose their motion
 const POSE_LEFT_WRIST = 15;               // MediaPipe Pose numbering (the signer's own left)
 const POSE_RIGHT_WRIST = 16;
 const TRIM_MARGIN = 3;                    // frames kept before/after the hands appear
@@ -121,6 +122,10 @@ export function checkRecording(frames, entry) {
   const share = key => frames.filter(f => (key === "hand" ? f.present.left || f.present.right : f.present[key])).length / n;
   if (entry?.motion === "dynamic" && n < MIN_FRAMES_DYNAMIC) {
     problems.push({ level: "error", code: "motion_too_short", message: `${entry.gloss.replace(/_/g, " ")} is a moving sign, but the recording is too short to show the movement. Sign it at a natural pace.` });
+  }
+  const fps = n > 1 ? (n - 1) / ((frames[n - 1].t - frames[0].t) / 1000) : 0;
+  if (entry?.motion === "dynamic" && n > 1 && fps < MIN_FPS_MOVING) {
+    problems.push({ level: "warning", code: "low_fps", message: `This device tracked only ${Math.round(fps)} frames per second, which is too few to capture the movement well. If you can, record moving signs on a newer phone, or close other apps and tabs first.` });
   }
   if (share("hand") < MIN_HAND_PRESENCE) {
     problems.push({ level: "warning", code: "hands_missing", message: "Your hands left the frame for part of the sign. Step back a little." });

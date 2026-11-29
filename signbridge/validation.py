@@ -103,10 +103,13 @@ def validate(sample: Sample, vocabulary=None):
     elif any_hand < MIN_HAND_PRESENCE:
         warn("hands_missing", f"a hand is visible in only {any_hand:.0%} of frames")
 
-    xy = frames[..., :2]
+    # Only hands and face must stay in view. Body points such as the hips are
+    # often below the picture when someone sits close to a phone or laptop,
+    # and MediaPipe still estimates them far outside the frame; that is normal.
+    xy = np.concatenate([sample.group(g)[..., :2].ravel() for g in ("left_hand", "right_hand", "face")])
     xy = xy[~np.isnan(xy)]
     if xy.size and (xy.min() < COORD_RANGE[0] or xy.max() > COORD_RANGE[1]):
-        warn("range", "coordinates far outside the camera frame")
+        warn("range", "hand or face coordinates far outside the camera frame")
 
     if len(frames) > 1:
         moving = np.nanmax(np.abs(np.diff(frames[..., :2], axis=0))) if np.isfinite(frames).any() else 0

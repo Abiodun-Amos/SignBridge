@@ -88,6 +88,12 @@ test("quality checks: a moving sign that is too short is an error", () => {
   assert.ok(p.some(x => x.code === "motion_too_short" && x.level === "error"));
 });
 
+test("quality checks: a slow device gets a speed warning for moving signs only", () => {
+  const slow = withHands(10).map((f, i) => ({ ...f, t: i * 250 }));      // 4 frames per second
+  assert.ok(checkRecording(slow, { gloss: "GOOD_MORNING", motion: "dynamic" }).some(p => p.code === "low_fps" && p.level === "warning"));
+  assert.ok(!checkRecording(slow, { gloss: "LETTER_A", motion: "static" }).some(p => p.code === "low_fps"));
+});
+
 test("quality checks: a good recording passes", () => {
   assert.deepEqual(checkRecording(withHands(40), { gloss: "HELLO", motion: "dynamic" }), []);
 });
@@ -112,6 +118,7 @@ test("fps is estimated from real timing", () => {
 // Writes a sample export for the Python importer test to read.
 test("writes a fixture export for the Python side", () => {
   const packed = packSample(withHands(12, 0), {
+    id: "fixture000000000", created_at: "2026-11-28T00:00:00.000Z",
     language: "nsl", gloss: "GOOD_MORNING", signer_id: "c_test", source: "contribution",
     consent: { version: "v1", scopes: ["train", "evaluate"] }, license: "CC-BY-4.0",
     dominant_hand: "right", capture: { app: "signbridge-capture", test: true },

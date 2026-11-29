@@ -133,6 +133,8 @@ main { max-width: 560px; margin: 0 auto; }
 .presence li { border: 2px solid var(--ink); border-radius: var(--pill); padding: 4px 12px; font-weight: 700; font-size: 14px; background: var(--coral-card); opacity: .55; transition: opacity .2s, background-color .2s; }
 .presence li.on { background: var(--cream); opacity: 1; }
 .presence li.on::before { content: "✓ "; }
+.speed { margin: 2px 0 0; font-size: 13px; font-weight: 700; min-height: 1.2em; }
+.speed.slow { color: var(--error); }
 .hint { min-height: 1.4em; margin: 6px 0 14px; font-weight: 500; }
 .actions { display: grid; gap: 10px; }
 .problems { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }

@@ -6,7 +6,7 @@ import { frameFromResult, trimToSigning, checkRecording, hasErrors, packSample, 
 import { createTracker, openCamera } from "./tracker.js";
 import * as store from "./storage.js";
 
-const APP_VERSION = "0.2.0";
+const APP_VERSION = "0.2.1";
 const CONSENT_VERSION = "v1";
 const DURATION_MS = { static: 2000, dynamic: 3500, phrase: 4500 };   // max recording length
 const COUNTDOWN = 3;
@@ -167,6 +167,14 @@ function onTrackedFrame(result, t) {
   $("#see-hands").classList.toggle("on", frame.present.left || frame.present.right);
   $("#see-body").classList.toggle("on", frame.present.pose);
   $("#see-face").classList.toggle("on", frame.present.face);
+  if (tracker?.fps && (!onTrackedFrame.last || t - onTrackedFrame.last > 500)) {
+    onTrackedFrame.last = t;
+    const fps = Math.round(tracker.fps), slow = fps < 12;
+    const el = $("#speed");
+    el.textContent = `Tracking speed: ${fps} frames per second (${tracker.delegate === "GPU" ? "graphics chip" : "processor only"})`
+      + (slow ? ". Too slow for moving signs; still letters are fine." : "");
+    el.classList.toggle("slow", slow);
+  }
 
   if (recording) {
     recording.frames.push(frame);
@@ -192,7 +200,7 @@ $("#btn-record").addEventListener("click", async () => {
   $("#btn-record").hidden = true;
   $("#btn-stop").hidden = false;
   const v = $("#video");
-  recording = { frames: [], startedAt: performance.now(), max: DURATION_MS[current.kind === "phrase" ? "phrase" : current.motion],
+  recording = { frames: [], startedAt: performance.now(), delegate: tracker.delegate, max: DURATION_MS[current.kind === "phrase" ? "phrase" : current.motion],
                 dims: { video_width: v.videoWidth || null, video_height: v.videoHeight || null } };
 });
 
@@ -201,7 +209,7 @@ $("#btn-stop").addEventListener("click", () => recording && finishRecording());
 let lastDims = {};
 function finishRecording() {
   const frames = recording.frames;
-  lastDims = recording.dims;
+  lastDims = { ...recording.dims, delegate: recording.delegate };
   recording = null;
   document.body.classList.remove("recording");
   $("#progress-bar").style.width = "0";
@@ -228,7 +236,7 @@ function replay(images, times) {
   const canvas = $("#replay");
   let i = 0;
   const step = () => {
-    drawFrame(canvas, images[i], { videoWidth: lastDims.video_width, videoHeight: lastDims.video_height }, true);
+    drawFrame(canvas, images[i], { videoWidth: lastDims.video_width, videoHeight: lastDims.video_height }, true);   // lastDims also carries delegate
     const wait = i + 1 < images.length ? times[i + 1] - times[i] : 700;   // real timing, pause at the end
     i = (i + 1) % images.length;
     replayTimer = setTimeout(step, wait);

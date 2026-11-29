@@ -217,3 +217,17 @@ def test_store_counts_animatable(tmp_path):
     store.add(make_animatable(), VOCAB)
     store.add(make_sample(), VOCAB)
     assert store.stats()["animatable"] == 1
+
+
+# --- range check (found with the first real recordings, Nov 2026) --------------
+def test_body_points_below_the_picture_are_normal():
+    s = make_sample(frames=10)
+    g = LAYOUT.group("pose")
+    s.frames[:, g.slice(), :] = 0.5
+    s.frames[:, g.start + 23, 1] = 2.1        # hips well below the bottom edge
+    assert "range" not in [p.code for p in validate(s, VOCAB)]
+
+def test_hands_far_outside_the_picture_are_flagged():
+    s = make_sample(frames=10)
+    s.frames[:, LAYOUT.group("right_hand").start, 0] = 2.5
+    assert "range" in [p.code for p in validate(s, VOCAB)]

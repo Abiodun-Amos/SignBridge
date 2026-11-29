@@ -67,18 +67,21 @@ export async function createTracker(onStatus) {
     minFaceDetectionConfidence: 0.5,
     minHandLandmarksConfidence: 0.5,
   });
-  let landmarker;
+  let landmarker, delegate = "GPU";
   try {
     landmarker = await HolisticLandmarker.createFromOptions(fileset, options("GPU"));
   } catch {
-    landmarker = await HolisticLandmarker.createFromOptions(fileset, options("CPU")); // older phones
+    delegate = "CPU";                            // no usable graphics chip: slower
+    landmarker = await HolisticLandmarker.createFromOptions(fileset, options("CPU"));
   }
-  return new Tracker(landmarker);
+  return new Tracker(landmarker, delegate);
 }
 
 class Tracker {
-  constructor(landmarker) {
+  constructor(landmarker, delegate) {
     this.landmarker = landmarker;
+    this.delegate = delegate;   // "GPU" (graphics chip, fast) or "CPU" (slower)
+    this.fps = 0;               // smoothed live tracking speed
     this.running = false;
     this.lastT = -1;
     this.generation = 0;   // each start() gets its own loop; old loops die
@@ -94,8 +97,10 @@ class Tracker {
       if (video.readyState >= 2) {
         let t = performance.now();
         if (t <= this.lastT) t = this.lastT + 1;     // timestamps must strictly increase
+        const prev = this.lastT;
         this.lastT = t;
         const result = this.landmarker.detectForVideo(video, t);
+        if (prev > 0) this.fps = this.fps ? this.fps * 0.9 + (1000 / (t - prev)) * 0.1 : 1000 / (t - prev);
         onResult(result, t);
       }
       hasRVFC ? video.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
