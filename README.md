@@ -16,8 +16,8 @@ and the next one stands on it. The full plan is in [docs/ROADMAP.md](docs/ROADMA
 |---|---|---|
 | 1 | Data contract: sample format, vocabulary, validation, dataset store | ✅ done |
 | 2 | Capture tool: record signs in a phone browser, no install | ✅ done, see [capture/](capture/README.md) |
-| 3 | Contribution platform: upload, review, contributor accounts | next |
-| 4 | Training pipeline: sequence models, signer-independent evaluation | |
+| 3 | Contribution platform: upload, review, delete-my-data | ✅ built; switch on with [docs/SETUP_SUPABASE.md](docs/SETUP_SUPABASE.md) |
+| 4 | Training pipeline: sequence models, signer-independent evaluation | next |
 | 5 | Sign → Speech app (Favour's design) on trained models | |
 | 6 | Speech → Sign: sign asset library (clips / avatar) | |
 | 7 | Community and governance: Deaf advisory, verification, open releases | |
@@ -46,6 +46,8 @@ venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -e ".[dev]"
 python -m pytest                  # all tests should pass
 node --test capture/tests/frames.test.mjs   # capture tool logic
+# access-rule tests need a PostgreSQL server; they skip without one:
+# SIGNBRIDGE_TEST_PG="host=localhost port=5432 user=postgres" python -m pytest
 
 python -m signbridge vocab --language nsl
 python -m signbridge translate --language nsl "Hello, I am Ada. Thank you doctor"
@@ -79,6 +81,8 @@ signbridge/            core Python package (the data contract)
   store.py             where samples live, manifest, stats
   importers/           converters for public datasets and capture-tool exports
 capture/               brick 2: the phone recording tool (static web page)
+review/                brick 3: the review page for accepting or rejecting uploads
+platform/supabase/     brick 3: database tables and access rules (SQL)
 notebooks/             Jupyter notebooks (inspecting recordings; ML experiments from brick 4)
 vocabulary/            nsl.yaml, asl.yaml: the signs SignBridge knows
 tests/

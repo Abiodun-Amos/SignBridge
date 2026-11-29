@@ -21,12 +21,14 @@ A web page that runs in a phone browser, with nothing to install.
 - Not yet: reference videos showing each sign (needs the avatar or recorded examples)
 - Fixes the camera-mismatch problem for good: training data comes from the same kind of phone cameras the app will run on
 
-## Brick 3 — Contribution platform
+## Brick 3 — Contribution platform ✅ (built; needs the Supabase project switched on)
 - API that receives uploads, runs validation, stores samples
 - Pseudonymous contributor accounts; delete-my-data
 - Review queue: verified signers accept or reject samples
 - Vocabulary verification: Deaf signers confirm NSL entries
 - Public progress page (samples per sign, signers per sign) so contributors can see what is still needed
+- Built (Nov 2026) on Supabase: anonymous contributor accounts, upload after "Keep" with an offline queue, status shown to contributors, delete one or all uploads, withdraw consent deletes everything; review page with skeleton replay, reasons, keyboard shortcuts; `sync` and `delete-signer` commands; consent v2. Access rules tested on PostgreSQL (19 tests). Setup: docs/SETUP_SUPABASE.md
+- Public progress counts (accepted recordings and people per sign) show in the capture app's sign list
 - **"Teach SignBridge this sign"**: the brick 2 capture flow inside the app, so any user can contribute a missing sign
 
 ## Brick 4 — Training pipeline

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6EF">
+  <meta name="robots" content="noindex">
+  <title>SignBridge · Review recordings</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+  <link rel="stylesheet" href="../capture/style.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body class="review-page">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>SignBridge</div>
+    <span class="topbar-tag">Review</span>
+  </header>
+
+  <main class="review-main">
+    <!-- not configured ----------------------------------------------------->
+    <section id="screen-off" class="screen">
+      <h1 class="h1">Upload is not set up yet</h1>
+      <p class="lead">Fill in <code>capture/js/config.js</code> with your Supabase project details. See <code>docs/SETUP_SUPABASE.md</code>.</p>
+    </section>
+
+    <!-- sign in ------------------------------------------------------------>
+    <section id="screen-signin" class="screen">
+      <h1 class="display">Review recordings</h1>
+      <p class="lead">Reviewers check that each uploaded recording shows the right sign, clearly, before it is used to train SignBridge.</p>
+      <form id="signin-form" class="card">
+        <label class="h2" for="email">Your email</label>
+        <input id="email" type="email" class="field" required autocomplete="email" placeholder="you@example.com">
+        <button class="btn btn-ink btn-wide" type="submit">Email me a sign-in link</button>
+        <p id="signin-msg" class="small" role="status"></p>
+      </form>
+    </section>
+
+    <!-- signed in, but not a reviewer --------------------------------------->
+    <section id="screen-notreviewer" class="screen">
+      <h1 class="h1">You're signed in, but not a reviewer yet</h1>
+      <p class="lead">Signed in as <strong id="nr-email"></strong>.</p>
+      <div class="card card-cream">
+        <p>An admin makes you a reviewer by running this in Supabase (SQL Editor):</p>
+        <pre id="nr-sql" class="sql"></pre>
+        <p class="small">Then reload this page.</p>
+      </div>
+      <button class="btn btn-ghost btn-wide" data-signout>Sign out</button>
+    </section>
+
+    <!-- the queue ----------------------------------------------------------->
+    <section id="screen-queue" class="screen">
+      <div class="queue-head">
+        <div>
+          <h1 class="h1">Recordings</h1>
+          <p class="muted">Signed in as <span id="who"></span> · <button class="btn-inline" data-signout>Sign out</button></p>
+        </div>
+        <div class="counts" id="counts"></div>
+      </div>
+      <div class="filters">
+        <div class="chips" role="group" aria-label="Show">
+          <button class="chip" data-status="pending" aria-pressed="true">Waiting</button>
+          <button class="chip" data-status="accepted" aria-pressed="false">Accepted</button>
+          <button class="chip" data-status="rejected" aria-pressed="false">Not accepted</button>
+          <button class="chip" data-status="all" aria-pressed="false">All</button>
+        </div>
+        <label class="search"><span class="visually-hidden">Filter by sign</span>
+          <input id="gloss-filter" type="search" placeholder="Filter by sign, e.g. good morning"></label>
+      </div>
+
+      <div class="review-layout">
+        <ul id="queue" class="queue" aria-label="Recordings"></ul>
+
+        <article id="detail" class="detail card" hidden aria-live="polite">
+          <p class="label">Is this the sign for</p>
+          <h2 id="d-gloss" class="display d-gloss"></h2>
+          <p id="d-english" class="record-english"></p>
+          <div class="stage stage-replay"><canvas id="d-canvas"></canvas></div>
+          <p id="d-meta" class="small"></p>
+          <ul id="d-checks" class="problems"></ul>
+          <div class="reasons" role="group" aria-label="Reason (for not accepting)">
+            <button class="chip" data-reason="Wrong sign">Wrong sign</button>
+            <button class="chip" data-reason="Hands out of view">Hands out of view</button>
+            <button class="chip" data-reason="Unclear or too fast">Unclear or too fast</button>
+            <button class="chip" data-reason="Not a real attempt">Not a real attempt</button>
+          </div>
+          <label class="visually-hidden" for="d-note">Note</label>
+          <textarea id="d-note" class="field" rows="2" maxlength="500" placeholder="Note (optional; the contributor sees it if not accepted)"></textarea>
+          <div class="actions actions-row">
+            <button id="d-accept" class="btn btn-ink">Accept <kbd>A</kbd></button>
+            <button id="d-reject" class="btn btn-ghost">Not accepted <kbd>R</kbd></button>
+          </div>
+          <p class="small" id="d-status"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="review.js"></script>
+</body>
+</html>

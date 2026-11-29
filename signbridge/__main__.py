@@ -8,6 +8,8 @@ Command line tool.
     python -m signbridge import-asl-alphabet path/to/asl_landmarks.csv --data data/
     python -m signbridge import-capture signbridge-recordings-2026-11-29.json.gz --data data/
     python -m signbridge export-web      # regenerate capture/js/layout.js and capture/vocab.json
+    python -m signbridge sync --data data/                     # accepted uploads from Supabase
+    python -m signbridge delete-signer c_3f9a1b2c4d5e --data data/
 """
 
 import argparse
@@ -38,6 +40,8 @@ def main(argv=None):
     i.add_argument("--limit", type=int)
     c = sub.add_parser("import-capture"); c.add_argument("files", nargs="+"); c.add_argument("--data", default="data")
     sub.add_parser("export-web")
+    sy = sub.add_parser("sync"); sy.add_argument("--data", default="data")
+    ds = sub.add_parser("delete-signer"); ds.add_argument("signer_id"); ds.add_argument("--data", default="data")
 
     a = p.parse_args(argv)
     vocab = Vocabulary.load(a.vocab)
@@ -96,6 +100,19 @@ def main(argv=None):
                     added += 1
                     warned += bool(problems)
         print(f"imported {added} recordings ({warned} with warnings), rejected {rejected}")
+
+    elif a.cmd == "sync":
+        from .cloud_sync import Supabase, sync
+        r = sync(DatasetStore(a.data), vocab, Supabase())
+        print(f"imported {r['imported']} new accepted recordings, skipped {r['rejected_by_checks']} that failed checks, "
+              f"removed {r['removed']} deleted or no longer accepted, {r['already_had']} already up to date")
+
+    elif a.cmd == "delete-signer":
+        from .cloud_sync import Supabase, delete_signer
+        if input(f"Delete ALL recordings from {a.signer_id}, in Supabase and locally? Type yes: ").strip() != "yes":
+            print("cancelled"); return
+        r = delete_signer(a.signer_id, DatasetStore(a.data), Supabase())
+        print(f"deleted {r['remote_deleted']} from Supabase and {r['local_deleted']} locally")
 
     elif a.cmd == "export-web":
         from .web_export import write_all

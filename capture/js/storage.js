@@ -27,6 +27,7 @@ async function tx(mode, fn) {
 }
 
 export const saveSample = sample => tx("readwrite", s => s.put(sample));
+export const getSample = id => tx("readonly", s => s.get(id));
 export const allSamples = () => tx("readonly", s => s.getAll());
 export const deleteSample = id => tx("readwrite", s => s.delete(id));
 export const deleteAll = () => tx("readwrite", s => s.clear());

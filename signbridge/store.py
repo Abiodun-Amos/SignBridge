@@ -61,6 +61,26 @@ class DatasetStore:
         return Sample.load(self.path_for(SampleMeta.from_dict(
             {k: v for k, v in entry.items() if k not in ("num_frames", "warnings", "channels")})))
 
+    def remove(self, ids):
+        """Delete samples by id (files and manifest lines). Returns how many."""
+        ids = set(ids)
+        if not ids or not self.manifest_path.exists():
+            return 0
+        keep, removed = [], 0
+        with open(self.manifest_path, encoding="utf-8") as f:
+            for line in f:
+                e = json.loads(line)
+                if e["id"] in ids:
+                    path = self.root / "samples" / e["language"] / e["gloss"] / f"{e['id']}.npz"
+                    path.unlink(missing_ok=True)
+                    removed += 1
+                else:
+                    keep.append(line)
+        tmp = self.manifest_path.with_suffix(".tmp")
+        tmp.write_text("".join(keep), encoding="utf-8")
+        tmp.replace(self.manifest_path)
+        return removed
+
     def stats(self):
         per_lang, per_gloss, signers, review = Counter(), Counter(), {}, Counter()
         for e in self.entries():

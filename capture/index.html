@@ -26,7 +26,9 @@
       <div class="card card-cream">
         <h2 class="h2">No video is kept</h2>
         <p>The app tracks points on your hands, arms, shoulders and face, plus how your face moves. It keeps only those points. Your face and your room never leave the camera.</p>
-        <p>You get a random contributor ID. No name, phone number or email is asked for. Recordings stay on this phone until you choose to send them.</p>
+        <p>You get a random contributor ID. No name, phone number or email is asked for.</p>
+        <p data-if-cloud hidden>When you keep a recording, it is uploaded to SignBridge's private storage, run by the cloud provider Supabase on servers in <span data-region></span>. That may be outside Nigeria. Only the SignBridge review team can open it. If you are offline, it waits on this phone and uploads later.</p>
+        <p data-if-local>Recordings stay on this phone until you choose to download and send them.</p>
       </div>
 
       <form id="consent-form" class="card" novalidate>
@@ -46,7 +48,8 @@
           <label class="pill-radio"><input type="radio" name="hand" value="left"><span>Left hand</span></label>
         </fieldset>
 
-        <p class="small">You can delete recordings in the app before sending them. After sending, contact the SignBridge team with your contributor ID to have them deleted. <a href="https://github.com/Abiodun-Amos/signbridge/blob/main/docs/consent/v1.md" target="_blank" rel="noopener">Full consent text (v1)</a></p>
+        <p class="small" data-if-cloud hidden>You can delete any recording, or everything you uploaded, from the app at any time. If you lose this phone or clear its browser data, the app can no longer do that for you: contact <span data-contact></span> with your contributor ID. <a href="https://github.com/Abiodun-Amos/SignBridge/blob/main/docs/consent/v2.md" target="_blank" rel="noopener">Full consent text (v2)</a></p>
+        <p class="small" data-if-local>You can delete recordings in the app before sending them. After sending, contact <span data-contact></span> with your contributor ID to have them deleted. <a href="https://github.com/Abiodun-Amos/SignBridge/blob/main/docs/consent/v2.md" target="_blank" rel="noopener">Full consent text (v2)</a></p>
         <p id="consent-error" class="error" role="alert" hidden></p>
         <button class="btn btn-primary btn-wide" type="submit">I agree, let's start</button>
       </form>
@@ -116,11 +119,16 @@
         <span id="mine-count" class="stat-number">0</span>
         <span id="mine-summary">recordings on this phone</span>
       </div>
-      <button id="btn-export" class="btn btn-primary btn-wide">Download recordings</button>
-      <p class="small">Send the downloaded file to the SignBridge team. It contains only tracked points, no video.</p>
+      <div id="cloud-box" class="cloud-box" hidden>
+        <p class="small">Kept recordings upload to SignBridge automatically. Only tracked points are sent, never video.</p>
+        <button id="btn-upload" class="btn btn-primary btn-wide" hidden>Upload waiting recordings</button>
+      </div>
+      <button id="btn-export" class="btn btn-ghost btn-wide">Download recordings</button>
+      <p class="small" data-if-local>Send the downloaded file to the SignBridge team. It contains only tracked points, no video.</p>
       <ul id="mine-list" class="mine-list"></ul>
       <details class="danger">
         <summary>Delete or start over</summary>
+        <button id="btn-delete-cloud" class="btn btn-ghost btn-wide" data-if-cloud hidden>Delete everything I uploaded to SignBridge</button>
         <button id="btn-delete-all" class="btn btn-ghost btn-wide">Delete all recordings on this phone</button>
         <button id="btn-reset" class="btn btn-link">Withdraw consent and reset the app</button>
       </details>

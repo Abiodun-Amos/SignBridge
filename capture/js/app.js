@@ -1,13 +1,15 @@
 // SignBridge capture tool: consent → pick a sign → record → review → keep.
 // Recordings are saved on the phone and exported as one file.
 
-import { GROUPS } from "./layout.js";
+import { drawFrame } from "./draw.js";
 import { frameFromResult, trimToSigning, checkRecording, hasErrors, packSample, unpackImages } from "./frames.js";
 import { createTracker, openCamera } from "./tracker.js";
 import * as store from "./storage.js";
+import * as cloud from "./cloud.js";
+import { DATA_REGION, CONTACT } from "./config.js";
 
-const APP_VERSION = "0.3.1";
-const CONSENT_VERSION = "v1";
+const APP_VERSION = "0.4.0";
+const CONSENT_VERSION = "v2";   // docs/consent/v2.md
 const DURATION_MS = { static: 2000, dynamic: 3500, phrase: 4500 };   // max recording length
 const COUNTDOWN = 3;
 
@@ -97,6 +99,7 @@ $("#sign-search").addEventListener("input", () => renderSigns());
 async function renderSigns() {
   if (!vocab) return;
   const counts = await store.countsByGloss(LANGUAGE);
+  const community = renderSigns.community || {};
   const q = $("#sign-search").value.trim().toLowerCase();
   const items = vocab.filter(v =>
     (activeCategory === "all" || v.category === activeCategory) &&
@@ -107,7 +110,8 @@ async function renderSigns() {
     const n = counts[v.gloss] || 0;
     return `<li><button class="sign-item" data-gloss="${v.gloss}" style="--i:${Math.min(i, 20)}">
       <span class="sign-text"><span class="sign-name">${pretty(v.gloss)}</span>
-      <span class="sign-words">${v.english.join(", ") || (v.kind === "letter" ? "fingerspelling" : "")}</span></span>
+      <span class="sign-words">${v.english.join(", ") || (v.kind === "letter" ? "fingerspelling" : "")}${
+        community[v.gloss] ? ` · ${community[v.gloss].accepted} accepted from ${community[v.gloss].signers} ${community[v.gloss].signers == 1 ? "person" : "people"}` : ""}</span></span>
       ${v.motion === "dynamic" ? '<span class="badge badge-moving">Moving</span>' : '<span class="badge">Still</span>'}
       <span class="count ${n ? "" : "count-zero"}" aria-label="${n} recordings">${n}</span></button></li>`;
   }).join("") || `<li class="muted">No signs match "${q}".</li>`;
@@ -335,44 +339,44 @@ $("#btn-keep").addEventListener("click", async () => {
       app: "signbridge-capture", app_version: APP_VERSION, model: "holistic_landmarker", ...lastDims,
     },
   });
+  packed.checks = checkRecording(lastFrames, current, settings.dominant_hand).map(p => p.code);
   await store.saveSample(packed);
   toast(`Saved: ${pretty(current.gloss)}. Thank you!`);
   show("signs");
+  syncUploads();                                  // in the background; waits if offline
 });
 
-// --- drawing ---------------------------------------------------------------
-const HAND_LINKS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
-  [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
-const POSE_LINKS = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
-
-function drawFrame(canvas, image, video, light = false, background = null) {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== w * devicePixelRatio) { canvas.width = w * devicePixelRatio; canvas.height = h * devicePixelRatio; }
-  const ctx = canvas.getContext("2d");
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  // map normalised video coords onto the canvas, matching object-fit: cover
-  const vw = video?.videoWidth || 4, vh = video?.videoHeight || 3;
-  const scale = Math.max(w / vw, h / vh), ox = (w - vw * scale) / 2, oy = (h - vh * scale) / 2;
-  if (background) ctx.drawImage(background, ox, oy, vw * scale, vh * scale);
-  const P = i => { const x = image[i * 3], y = image[i * 3 + 1]; return Number.isNaN(x) ? null : [ox + x * vw * scale, oy + y * vh * scale]; };
-  const slot = (group, src) => GROUPS[group].start + GROUPS[group].source.indexOf(src);
-  const line = (a, b) => { const p = P(a), q = P(b); if (p && q) { ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.stroke(); } };
-
-  ctx.lineCap = "round";
-  ctx.strokeStyle = light ? "#2C2C2A" : "#FBF6EF";
-  ctx.lineWidth = 4;
-  POSE_LINKS.forEach(([a, b]) => line(slot("pose", a), slot("pose", b)));
-  for (const [hand, color] of [["left_hand", "#5DCAA5"], ["right_hand", "#F0997B"]]) {
-    ctx.strokeStyle = light ? "#2C2C2A" : color;
-    ctx.lineWidth = 3;
-    HAND_LINKS.forEach(([a, b]) => line(GROUPS[hand].start + a, GROUPS[hand].start + b));
-    ctx.fillStyle = color;
-    for (let k = 0; k < 21; k++) { const p = P(GROUPS[hand].start + k); if (p) { ctx.beginPath(); ctx.arc(...p, 4, 0, 7); ctx.fill(); } }
+// --- upload (brick 3) ----------------------------------------------------------
+// Kept recordings upload in the background. Offline, they wait on the phone
+// and go up when the connection returns.
+let syncing = false;
+async function syncUploads({ quiet = true } = {}) {
+  if (!cloud.cloudEnabled() || syncing || !navigator.onLine) return;
+  syncing = true;
+  let sent = 0, failed = 0, lastError = "";
+  try {
+    for (const s of await store.allSamples()) {
+      if (s.uploaded_at) continue;
+      try {
+        await cloud.uploadSample(s);
+        s.uploaded_at = new Date().toISOString();
+        delete s.upload_error;
+        sent++;
+      } catch (e) {
+        s.upload_error = e.message;
+        lastError = e.message;
+        failed++;
+      }
+      await store.saveSample(s);
+    }
+  } finally {
+    syncing = false;
   }
-  ctx.fillStyle = light ? "#2C2C2A" : "#FBF6EF";
-  for (let k = 0; k < GROUPS.face.size; k++) { const p = P(GROUPS.face.start + k); if (p) { ctx.beginPath(); ctx.arc(...p, 2.5, 0, 7); ctx.fill(); } }
+  if (sent) toast(`Uploaded ${sent} recording${sent === 1 ? "" : "s"}. Thank you!`);
+  else if (failed && !quiet) toast(`Upload failed: ${lastError}`);
+  if ($("#screen-mine").classList.contains("active")) renderMine();
 }
+window.addEventListener("online", () => syncUploads());
 
 // --- my recordings -----------------------------------------------------------
 async function renderMine() {
@@ -382,17 +386,50 @@ async function renderMine() {
   const signs = new Set(all.map(s => s.meta.gloss)).size;
   $("#mine-summary").textContent = `${all.length === 1 ? "recording" : "recordings"} on this phone, ${signs} ${signs === 1 ? "sign" : "different signs"}`;
   $("#btn-export").disabled = !all.length;
+  const waiting = all.filter(s => !s.uploaded_at).length;
+  $("#cloud-box").hidden = !cloud.cloudEnabled();
+  $("#btn-upload").hidden = !waiting;
+  $("#btn-upload").textContent = `Upload ${waiting} waiting recording${waiting === 1 ? "" : "s"}`;
+  let statuses = {};
+  if (cloud.cloudEnabled() && navigator.onLine && all.some(s => s.uploaded_at)) {
+    try { statuses = await cloud.myStatuses(); } catch { /* offline or not signed in yet */ }
+  }
+  const label = s => {
+    if (!cloud.cloudEnabled()) return "";
+    if (!s.uploaded_at) return s.upload_error ? '<span class="status status-wait">Not sent yet, will retry</span>' : '<span class="status status-wait">Waiting to upload</span>';
+    const r = statuses[s.meta.id];
+    if (r?.status === "accepted") return '<span class="status status-ok">Accepted</span>';
+    if (r?.status === "rejected") return `<span class="status status-no">Not accepted${r.review_note ? `: ${escapeHtml(r.review_note)}` : ""}</span>`;
+    return '<span class="status">Uploaded, waiting for review</span>';
+  };
   $("#mine-list").innerHTML = all.slice().reverse().map(s =>
-    `<li><span><strong>${pretty(s.meta.gloss)}</strong> · ${s.num_frames} frames</span>
+    `<li><span><strong>${pretty(s.meta.gloss)}</strong> · ${s.num_frames} frames ${label(s)}</span>
      <button data-delete="${s.meta.id}" aria-label="Delete this recording of ${pretty(s.meta.gloss)}">Delete</button></li>`).join("");
 }
+
+const escapeHtml = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 $("#mine-list").addEventListener("click", async e => {
   const id = e.target.closest("[data-delete]")?.dataset.delete;
   if (!id) return;
+  const s = await store.getSample(id);
+  if (s?.uploaded_at) {
+    try { await cloud.deleteUpload(id); }
+    catch (err) { toast(`Could not delete the uploaded copy: ${err.message}. Try again when online.`); return; }
+  }
   await store.deleteSample(id);
-  toast("Recording deleted");
+  toast(s?.uploaded_at ? "Deleted from this phone and from SignBridge" : "Recording deleted");
   renderMine();
+});
+$("#btn-upload").addEventListener("click", () => syncUploads({ quiet: false }));
+$("#btn-delete-cloud").addEventListener("click", async () => {
+  if (!confirm("Delete every recording you uploaded from SignBridge's storage? Recordings on this phone stay.")) return;
+  try {
+    const n = await cloud.deleteAllMyUploads();
+    for (const s of await store.allSamples()) { delete s.uploaded_at; await store.saveSample(s); }
+    toast(`Deleted ${n} uploaded recording${n === 1 ? "" : "s"} from SignBridge`);
+    renderMine();
+  } catch (err) { toast(`Could not delete: ${err.message}`); }
 });
 $("#btn-export").addEventListener("click", async () => {
   const n = await store.exportAll();
@@ -405,7 +442,11 @@ $("#btn-delete-all").addEventListener("click", async () => {
   renderMine();
 });
 $("#btn-reset").addEventListener("click", async () => {
-  if (!confirm("Withdraw consent? This deletes all recordings on this phone and resets the app.")) return;
+  if (!confirm("Withdraw consent? This deletes all your recordings, on this phone and any you uploaded to SignBridge, and resets the app.")) return;
+  if (cloud.cloudEnabled()) {
+    try { await cloud.deleteAllMyUploads(); }
+    catch (err) { toast(`Could not delete your uploads (${err.message}). Connect to the internet and try again.`); return; }
+  }
   await store.deleteAll();
   store.clearSettings();
   settings = {};
@@ -414,6 +455,20 @@ $("#btn-reset").addEventListener("click", async () => {
 
 // --- start -------------------------------------------------------------------
 (async function init() {
+  fillConsentDetails();
   try { await loadVocab(); } catch (e) { toast("Could not load the sign list. Check your connection."); }
   show(settings.consent?.version === CONSENT_VERSION ? "signs" : "welcome");
+  if (cloud.cloudEnabled()) {
+    syncUploads();
+    cloud.progress(LANGUAGE).then(p => { renderSigns.community = p; renderSigns(); }).catch(() => {});
+  }
 })();
+
+// Consent text depends on how this copy of SignBridge is set up (config.js).
+function fillConsentDetails() {
+  const on = cloud.cloudEnabled();
+  document.querySelectorAll("[data-if-cloud]").forEach(el => (el.hidden = !on));
+  document.querySelectorAll("[data-if-local]").forEach(el => (el.hidden = on));
+  document.querySelectorAll("[data-region]").forEach(el => (el.textContent = DATA_REGION || "a region still to be confirmed"));
+  document.querySelectorAll("[data-contact]").forEach(el => (el.textContent = CONTACT || "the SignBridge team (contact details coming soon)"));
+}

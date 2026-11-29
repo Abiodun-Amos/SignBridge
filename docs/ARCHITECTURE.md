@@ -91,6 +91,13 @@ one and fingerspells unknown words. NSL has its own grammar (word order,
 dropped words such as "am"), so this is glossing rather than translation.
 Grammar-aware translation is a later brick and needs NSL linguists.
 
+**Supabase for contributions, files for training.** Uploads, review and
+delete-my-data live in Supabase (database, private file storage, anonymous
+accounts), protected by row-level security written in SQL
+(platform/supabase/migrations/). Training reads a local dataset that
+`python -m signbridge sync` keeps in step with what reviewers accepted and
+what contributors deleted.
+
 **File store first, cloud later.** One `.npz` per sample plus a manifest
 runs on a laptop. The same interface will later sit on object storage and
 a database. Bulk datasets will move to sharded snapshot files at brick 4:
