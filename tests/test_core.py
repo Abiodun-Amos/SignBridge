@@ -231,3 +231,16 @@ def test_hands_far_outside_the_picture_are_flagged():
     s = make_sample(frames=10)
     s.frames[:, LAYOUT.group("right_hand").start, 0] = 2.5
     assert "range" in [p.code for p in validate(s, VOCAB)]
+
+
+def test_slow_motion_recording_is_flagged():
+    s = make_animatable(frames=10)
+    s.timestamps = np.arange(10) * 500.0          # 2 frames per second, like the first phone test
+    s.meta.source = "contribution"
+    assert "low_fps" in [p.code for p in validate(s, VOCAB) if p.level == "warning"]
+
+def test_slow_still_sign_is_fine():
+    s = make_animatable(frames=10)
+    s.meta.gloss = "LETTER_A"
+    s.timestamps = np.arange(10) * 500.0
+    assert "low_fps" not in [p.code for p in validate(s, VOCAB)]

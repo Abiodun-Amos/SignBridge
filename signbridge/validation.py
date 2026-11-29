@@ -21,6 +21,7 @@ from .sample import Sample, REVIEW_STATES, DOMINANT_HANDS, CONSENT_SCOPES
 MIN_FRAMES = 1
 MAX_FRAMES = 30 * 10          # 10 seconds at 30 fps; isolated signs are short
 MIN_FRAMES_DYNAMIC = 8      # ~0.25 s at 30 fps: below this, motion cannot be seen
+MIN_FPS_DYNAMIC = 12          # same as capture/js/frames.js MIN_FPS_MOVING
 MIN_HAND_PRESENCE = 0.6       # a hand must be visible in 60% of frames
 COORD_RANGE = (-0.5, 1.5)     # MediaPipe x/y are ~0-1; allow some overshoot
 
@@ -65,6 +66,13 @@ def validate(sample: Sample, vocabulary=None):
             msg = (f"{meta.gloss} is a motion sign; {len(frames)} frame(s) cannot "
                    f"capture its movement (need {MIN_FRAMES_DYNAMIC}+)")
             (err if meta.source == "contribution" else warn)("motion_too_short", msg)
+        if (entry.motion == "dynamic" and sample.timestamps is not None and len(frames) > 1
+                and sample.timestamps.shape == (len(frames),)):
+            span = (sample.timestamps[-1] - sample.timestamps[0]) / 1000
+            fps = (len(frames) - 1) / span if span > 0 else 0
+            if fps < MIN_FPS_DYNAMIC:
+                warn("low_fps", f"{meta.gloss} is a motion sign tracked at only {fps:.1f} frames "
+                                f"per second; the movement is under-sampled (want {MIN_FPS_DYNAMIC}+)")
 
     # array shape
     layout = get_layout(meta.layout_version)
