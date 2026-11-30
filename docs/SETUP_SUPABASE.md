@@ -15,7 +15,10 @@ match exactly, look for the nearest equivalent.
 
 ## 2. Create the tables and rules
 1. Open **SQL Editor → New query**.
-2. Paste the whole of `platform/supabase/migrations/20261129000000_contributions.sql` and click **Run**. Then do the same with `20261129010000_reviewer_invites.sql`.
+2. Run each file in `platform/supabase/migrations/`, oldest first: paste the whole file, click **Run**, then the next:
+   1. `20261129000000_contributions.sql`
+   2. `20261129010000_reviewer_invites.sql`
+   3. `20261130000000_grants.sql`
 3. It should finish with "Success". Running it again is harmless.
 
 This creates the recordings table, the reviewers list, the private file
@@ -61,7 +64,7 @@ Contributors never do this: they just record. This is only for the people
 who approve recordings.
 
 **You, once:**
-1. In the **SQL Editor**, also run `platform/supabase/migrations/20261129010000_reviewer_invites.sql`.
+1. Make sure all three files from step 2 have been run.
 2. Open `https://abiodun-amos.github.io/SignBridge/review/`, enter your email and open the sign-in link it sends.
 3. The page shows one line of SQL under "Setting up SignBridge yourself?". Run it in the **SQL Editor**, then reload the page.
 
