@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF6EF">
+  <title>SignBridge · Import a video</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="import-page">
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>SignBridge</a>
+    <span class="topbar-tag">Import a video</span>
+  </header>
+
+  <main>
+    <!-- consent first ---------------------------------------------------------->
+    <section id="imp-noconsent" class="screen">
+      <h1 class="h1">Agree to the consent first</h1>
+      <p class="lead">Imported videos become recordings like any other, so the same consent applies.</p>
+      <a class="btn btn-primary btn-wide btn-link-as-btn" href="index.html">Go to consent</a>
+    </section>
+
+    <!-- 1. pick video + words ----------------------------------------------------->
+    <section id="imp-start" class="screen">
+      <h1 class="display">Several signs, one video</h1>
+      <p class="lead">Film yourself signing words one after another. SignBridge finds each sign and turns it into a separate recording.</p>
+      <div class="card card-cream">
+        <h2 class="h2">How to film it</h2>
+        <ul class="tips">
+          <li>Phone propped up, whole upper body in view, good light on your face and hands.</li>
+          <li><strong>Rest your hands down for about a second between signs.</strong> That's how the signs are told apart.</li>
+          <li>Sign in the same order as the list below. Up to 3 minutes per video.</li>
+        </ul>
+        <p class="small">The video never leaves this device. Only tracked points are kept, as with every recording.</p>
+      </div>
+
+      <form id="imp-form" class="card" novalidate>
+        <label class="h2" for="imp-file">1. Your video</label>
+        <input id="imp-file" class="field" type="file" accept="video/*" required>
+        <label class="check"><input type="checkbox" id="imp-mirrored">
+          <span>The video is mirrored (my right hand appears on the right side of the screen, like a mirror).</span></label>
+
+        <label class="h2" for="imp-words">2. The signs, in order</label>
+        <textarea id="imp-words" class="field" rows="3" placeholder="e.g. hello, thank you, good morning, water, yam"></textarea>
+        <div id="imp-matches" class="chips chips-wrap" aria-live="polite"></div>
+        <p id="imp-error" class="error" role="alert" hidden></p>
+        <button class="btn btn-ink btn-wide" type="submit">Find the signs</button>
+      </form>
+    </section>
+
+    <!-- 2. reading the video ------------------------------------------------------>
+    <section id="imp-reading" class="screen screen-coral">
+      <p class="label">Reading your video</p>
+      <h1 class="h1" id="imp-reading-title">Starting…</h1>
+      <div class="stage"><canvas id="imp-canvas"></canvas>
+        <div class="progress" aria-hidden="true"><div id="imp-bar"></div></div></div>
+      <p class="hint" id="imp-eta"></p>
+      <button id="imp-cancel" class="btn btn-ghost btn-wide">Cancel</button>
+    </section>
+
+    <!-- 3. review the signs found ------------------------------------------------>
+    <section id="imp-review" class="screen">
+      <h1 class="h1" id="imp-found"></h1>
+      <p class="muted" id="imp-found-note"></p>
+      <ul id="imp-list" class="seg-list"></ul>
+      <div class="actions">
+        <button id="imp-save" class="btn btn-primary btn-wide">Save recordings</button>
+        <button id="imp-again" class="btn btn-ghost btn-wide">Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/import.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import { frameFromResult, trimToSigning, checkRecording, hasErrors, packSample, 
 import { createTracker, openCamera } from "./tracker.js";
 import * as store from "./storage.js";
 import * as cloud from "./cloud.js";
+import * as uploader from "./uploader.js";
 import { DATA_REGION, CONTACT } from "./config.js";
 
 const APP_VERSION = "0.4.0";
@@ -346,32 +347,9 @@ $("#btn-keep").addEventListener("click", async () => {
   syncUploads();                                  // in the background; waits if offline
 });
 
-// --- upload (brick 3) ----------------------------------------------------------
-// Kept recordings upload in the background. Offline, they wait on the phone
-// and go up when the connection returns.
-let syncing = false;
+// --- upload (brick 3, shared with the video importer: uploader.js) -------------
 async function syncUploads({ quiet = true } = {}) {
-  if (!cloud.cloudEnabled() || syncing || !navigator.onLine) return;
-  syncing = true;
-  let sent = 0, failed = 0, lastError = "";
-  try {
-    for (const s of await store.allSamples()) {
-      if (s.uploaded_at) continue;
-      try {
-        await cloud.uploadSample(s);
-        s.uploaded_at = new Date().toISOString();
-        delete s.upload_error;
-        sent++;
-      } catch (e) {
-        s.upload_error = e.message;
-        lastError = e.message;
-        failed++;
-      }
-      await store.saveSample(s);
-    }
-  } finally {
-    syncing = false;
-  }
+  const { sent, failed, lastError } = await uploader.syncUploads();
   if (sent) toast(`Uploaded ${sent} recording${sent === 1 ? "" : "s"}. Thank you!`);
   else if (failed && !quiet) toast(`Upload failed: ${lastError}`);
   if ($("#screen-mine").classList.contains("active")) renderMine();
@@ -457,7 +435,8 @@ $("#btn-reset").addEventListener("click", async () => {
 (async function init() {
   fillConsentDetails();
   try { await loadVocab(); } catch (e) { toast("Could not load the sign list. Check your connection."); }
-  show(settings.consent?.version === CONSENT_VERSION ? "signs" : "welcome");
+  const consented = settings.consent?.version === CONSENT_VERSION;
+  show(!consented ? "welcome" : location.hash === "#mine" ? "mine" : "signs");
   if (cloud.cloudEnabled()) {
     syncUploads();
     cloud.progress(LANGUAGE).then(p => { renderSigns.community = p; renderSigns(); }).catch(() => {});

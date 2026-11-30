@@ -45,7 +45,7 @@ python -m venv venv
 venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -e ".[dev]"
 python -m pytest                  # all tests should pass
-node --test capture/tests/frames.test.mjs   # capture tool logic
+node --test capture/tests/frames.test.mjs capture/tests/segment.test.mjs   # capture tool logic
 # access-rule tests need a PostgreSQL server; they skip without one:
 # SIGNBRIDGE_TEST_PG="host=localhost port=5432 user=postgres" python -m pytest
 
