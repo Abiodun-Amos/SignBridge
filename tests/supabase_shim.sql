@@ -16,7 +16,7 @@ grant anon, authenticated, service_role to current_user;
 create schema auth;
 create table auth.users (
   id uuid primary key default gen_random_uuid(),
-  email text,
+  email character varying(255),        -- Supabase stores emails as varchar(255), not text
   email_confirmed_at timestamptz,
   is_anonymous boolean not null default false
 );

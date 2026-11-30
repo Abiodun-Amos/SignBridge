@@ -19,6 +19,7 @@ match exactly, look for the nearest equivalent.
    1. `20261129000000_contributions.sql`
    2. `20261129010000_reviewer_invites.sql`
    3. `20261130000000_grants.sql`
+   4. `20261130010000_review_team_fix.sql`
 3. It should finish with "Success". Running it again is harmless.
 
 This creates the recordings table, the reviewers list, the private file
@@ -64,7 +65,7 @@ Contributors never do this: they just record. This is only for the people
 who approve recordings.
 
 **You, once:**
-1. Make sure all three files from step 2 have been run.
+1. Make sure all four files from step 2 have been run.
 2. Open `https://abiodun-amos.github.io/SignBridge/review/`, enter your email and open the sign-in link it sends.
 3. The page shows one line of SQL under "Setting up SignBridge yourself?". Run it in the **SQL Editor**, then reload the page.
 
